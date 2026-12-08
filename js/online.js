@@ -92,7 +92,7 @@ function enter(c, m) {
     if (want) secOff = net.on(c + '/secret', v => { secret = v; draw(); });
   };
   unsub.push(() => { if (secOff) secOff(); secOff = null; });
-  unsub.push(net.on(c + '/meta', v => { if (!v) { ss.set('room', null); toast('انتهت الغرفة'); return home(); } meta = v; secWatch(); draw(); }));
+  unsub.push(net.on(c + '/meta', v => { if (!v) { toast('انتهت الغرفة'); return exitRoom(); } meta = v; secWatch(); draw(); }));
   unsub.push(net.on(c + '/state', v => { state = v; draw(); }));
   unsub.push(net.on(c + '/players', v => {
     players = v || {};
@@ -119,8 +119,15 @@ async function markOnline() {
 
 $('#btnLeave').onclick =() => confirmBox(isHost() ? 'إغلاق الغرفة على الجميع؟' : 'الخروج من الغرفة؟', async () => {
   if (isHost()) await net.remove(code); else await net.remove(`${code}/players/${me()}`);
-  ss.set('room', null); unsub.forEach(f => f && f()); unsub = []; $('#roomTag').textContent = ''; $('#btnLeave').hidden = true; home();
+  exitRoom();
 });
+
+/* مغادرة محلية كاملة: إلغاء كل المستمعين ومسح الحالة حتى لا يعيد حدثٌ متأخر رسم الغرفة */
+function exitRoom() {
+  ss.set('room', null); unsub.forEach(f => f && f()); unsub = [];
+  code = ''; meta = null; state = null; players = {}; secret = null; priv = null; lastSig = '';
+  $('#roomTag').textContent = ''; $('#btnLeave').hidden = true; home();
+}
 
 /* المشاركون: الفرق في وضع الفرق، واللاعبون (بترتيب الدخول) في الوضع الفردي */
 function parts() {
