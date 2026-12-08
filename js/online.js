@@ -94,7 +94,12 @@ function enter(c, m) {
   unsub.push(() => { if (secOff) secOff(); secOff = null; });
   unsub.push(net.on(c + '/meta', v => { if (!v) { ss.set('room', null); toast('انتهت الغرفة'); return home(); } meta = v; secWatch(); draw(); }));
   unsub.push(net.on(c + '/state', v => { state = v; draw(); }));
-  unsub.push(net.on(c + '/players', v => { players = v || {}; if (isHost()) Engine.onPlayers(); draw(); }));
+  unsub.push(net.on(c + '/players', v => {
+    players = v || {};
+    // انقطاع الصفحة السابقة قد يصل للخادم بعد عودتنا فيضع on:false؛ نصححه ما دمنا متصلين
+    const mine = players[me()]; if (mine && mine.on === false && net.online !== false) markOnline();
+    if (isHost()) Engine.onPlayers(); draw();
+  }));
   secWatch();
   unsub.push(net.on(`${c}/priv/${me()}`, v => { priv = v; draw(); }));
   if (isHost()) Engine.start();

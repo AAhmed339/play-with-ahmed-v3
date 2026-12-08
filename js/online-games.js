@@ -106,9 +106,13 @@ function mcGame(def) {
       w.appendChild(h(`<div class="card qbox">${esc(G.q)}${G.sub ? `<span class="meta" style="margin-top:10px;font-size:22px">${G.sub}</span>` : ''}</div>`));
       const R = G.res;
       if (!V.control && V.myPart && G.phase === 'q') return w; // الخيارات تظهر كأزرار في جوال اللاعب
+      const lead = !R && V.secret && V.secret.a >= 0 ? V.secret : null; // جهاز القائد فقط: الصحيحة واختيارات كل طرف قبل الكشف
       w.appendChild(h(`<div class="options">${arr(G.o).map((o, k) => {
-        const who = R ? Object.entries(R.picks || {}).filter(([, p]) => p.k === k).map(([part]) => pc(V, part)).join('، ') : '';
-        return `<div class="opt ${R ? (k === R.a ? 'right' : who ? 'wrong' : '') : ''}"><span class="k num">${k + 1}</span>${esc(o)}${who ? `<small class="who">${who}</small>` : ''}</div>`; }).join('')}</div>`));
+        const who = R ? Object.entries(R.picks || {}).filter(([, p]) => p.k === k).map(([part]) => pc(V, part)).join('، ')
+          : lead ? Object.entries(lead.picks || {}).filter(([, p]) => p.k === k).map(([part]) => pc(V, part)).join('، ') : '';
+        const cls = R ? (k === R.a ? 'right' : who ? 'wrong' : '') : lead && k === lead.a ? 'right' : '';
+        return `<div class="opt ${cls}"><span class="k num">${k + 1}</span>${esc(o)}${who ? `<small class="who">${who}</small>` : ''}</div>`; }).join('')}</div>`));
+      if (lead) w.appendChild(h(`<div class="secret"><small>للقائد فقط: الإجابة الصحيحة مظللة</small></div>`));
       if (G.phase === 'q') w.appendChild(doneChips(V, G.done));
       if (R && R.fast) w.appendChild(h(`<div class="verdict ok">⚡ أسرع إجابة صحيحة: ${pc(V, R.fast)} (+1)</div>`));
       return w;
@@ -230,6 +234,8 @@ const estimate = {
     w.appendChild(head(V, pill(`السؤال <b class="num">${G.n}</b> من <b class="num">${G.cfg.rounds}</b>`)));
     w.appendChild(h(`<div class="card qbox">${esc(G.q)}</div>`));
     if (G.phase === 'q') w.appendChild(doneChips(V, G.done));
+    if (G.phase === 'q' && V.secret && Number.isFinite(V.secret.a)) // جهاز القائد فقط
+      w.appendChild(h(`<div class="secret">الإجابة: <b class="num">${fmtNum(V.secret.a)}</b>${Object.values(V.secret.subs || {}).map(s => ` · ${esc(s.name)}: <span class="num">${fmtNum(s.v)}</span>`).join('')}</div>`));
     if (G.res) {
       const a = G.res.a;
       w.appendChild(h(`<div class="answer">الإجابة: <span class="num">${fmtNum(a)}</span></div>`));
@@ -482,6 +488,7 @@ const charades = {
     w.appendChild(h(`<div class="phase"><span>${pc(V, G.part)} — الممثل: <b>${esc(V.nameOf(G.actor))}</b></span></div>`));
     if (G.phase === 'intro') w.appendChild(h(`<p class="lead">${V.teams ? 'زملاؤه يخمّنون بصوت عالٍ.' : 'البقية يخمّنون بصوت عالٍ.'} يبدأ الدور عندما يضغط الممثل «ابدأ» في جواله.</p>`));
     if (G.phase !== 'intro') w.appendChild(h(`<div class="bigcount"><span class="num">${G.cnt}</span><small>صحيحة · ${G.skip} تخطٍّ</small></div>`));
+    if (G.phase === 'play' && V.secret && V.secret.word) w.appendChild(h(`<div class="secret">للقائد فقط — الكلمة: <b>${esc(V.secret.word)}</b></div>`));
     if (G.log) w.appendChild(h(`<p class="note">${arr(G.log).map(esc).join(' · ')}</p>`));
     return w;
   },
