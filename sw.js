@@ -1,5 +1,5 @@
 /* تخزين دون اتصال: كل ملفات المنصة محلية، فتكفي زيارة واحدة */
-const V = 'pwa3-v5';
+const V = 'pwa3-v6';
 const FILES = ['./', 'index.html', 'online.html', 'css/style.css', 'css/online.css', 'js/lib.js', 'js/icons.js', 'js/core.js', 'js/time.js', 'js/letters.js',
   'js/buzzers.js', 'js/party.js', 'js/home.js', 'js/net.js', 'js/online.js', 'js/online-games.js', 'data/bank.js', 'data/curated.js', 'assets/ahmed.png', 'manifest.json'];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => Promise.all(FILES.map(f => c.add(f).catch(() => { })))).then(() => self.skipWaiting())));
