@@ -24,7 +24,7 @@ async function boot() {
   view.innerHTML = '<div class="card" style="text-align:center"><h2>جارٍ الاتصال…</h2></div>';
   try { net = await connect(NETKIND); }
   catch (e) { console.error(e); view.innerHTML = '<div class="card"><h2>تعذّر الاتصال</h2><p class="note">تأكد من اتصال الإنترنت ثم أعد تحميل الصفحة.</p></div>'; return; }
-  net.onStatus = ok => $('#netState').textContent = ok ? '' : 'انقطع الاتصال… يُعاد تلقائيًا';
+  net.onStatus = ok => { $('#netState').textContent = ok ? '' : 'انقطع الاتصال… يُعاد تلقائيًا'; if (ok) markOnline(); };
   const saved = ss.get('room');
   if (saved && saved.code) { const m = await net.get(saved.code + '/meta'); if (m) return enter(saved.code, m); }
   home();
@@ -98,13 +98,21 @@ function enter(c, m) {
   secWatch();
   unsub.push(net.on(`${c}/priv/${me()}`, v => { priv = v; draw(); }));
   if (isHost()) Engine.start();
+  markOnline();
   net.syncClock(`${c}/clock/${me()}`).then(b => b && console.info('clock sync rtt', Math.round(b.rtt), 'ms'));
   $('#roomTag').innerHTML = `غرفة <b class="num">${esc(code)}</b>`;
   $('#btnLeave').hidden = false;
   if (!tick) tick = setInterval(updateTimers, 200);
 }
 
-$('#btnLeave').onclick = () => confirmBox(isHost() ? 'إغلاق الغرفة على الجميع؟' : 'الخروج من الغرفة؟', async () => {
+/* «متصل» من جديد بعد تحديث الصفحة أو عودة الإنترنت (onDisconnect يضع on:false عند كل انقطاع) */
+async function markOnline() {
+  if (!code || !net) return;
+  const p = `${code}/players/${me()}`;
+  try { if (!(await net.get(p + '/name'))) return; await net.update(p, { on: true }); net.onDisconnect(p, { on: false }); } catch (e) { console.warn('online', e); }
+}
+
+$('#btnLeave').onclick =() => confirmBox(isHost() ? 'إغلاق الغرفة على الجميع؟' : 'الخروج من الغرفة؟', async () => {
   if (isHost()) await net.remove(code); else await net.remove(`${code}/players/${me()}`);
   ss.set('room', null); unsub.forEach(f => f && f()); unsub = []; $('#roomTag').textContent = ''; $('#btnLeave').hidden = true; home();
 });
