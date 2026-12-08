@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a1428">
+<title>العب مع أحمد — الإصدار الثالث</title>
+<meta name="claude:search" content="منصة ألعاب جماعية عربية تُلعب على شاشة واحدة بين فرق: تحدي الوقت، لعبة الحروف على لوحة سداسية، أزرار السرعة، و13 لعبة جمعات مثل الأسئلة العامة ووش الرابط والجاسوس والقنبلة. واجهة داكنة بألوان الفرق ولوحة نقاط علوية. تشبه ألعاب المسابقات التلفزيونية وألعاب السهرات.">
+
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="brand" data-go="home" aria-label="الرئيسية">
+    <img src="assets/ahmed.png" alt="" width="40" height="40"><span>العب مع أحمد</span>
+  </button>
+  <div id="scoreboard" class="scoreboard" aria-live="polite"></div>
+  <div class="tools">
+    <button id="btnUndo" class="icon" title="تراجع عن آخر نقطة" aria-label="تراجع">↶</button>
+    <button id="btnSound" class="icon" title="الصوت" aria-label="الصوت">🔊</button>
+    <button id="btnFull" class="icon" title="ملء الشاشة" aria-label="ملء الشاشة">⛶</button>
+    <button class="icon" data-go="teams" title="الفرق والإعدادات" aria-label="الإعدادات">⚙</button>
+  </div>
+</header>
+<main id="view" tabindex="-1"></main>
+<div id="modal" class="modal" hidden><div class="modal-card" role="dialog" aria-modal="true"></div></div>
+<div id="toast" class="toast" role="status"></div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<script src="data/bank.js"></script>
+<script src="data/curated.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/lib.js"></script>
+<script src="js/core.js"></script>
+<script src="js/time.js"></script>
+<script src="js/letters.js"></script>
+<script src="js/buzzers.js"></script>
+<script src="js/party.js"></script>
+<script src="js/home.js"></script>
+</body>
+</html>

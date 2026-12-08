@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#f3f7fd">
+<title>العب مع أحمد — اللعب الجماعي</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/online.css">
+</head>
+<body class="online">
+<header class="topbar">
+  <a class="brand" href="index.html" aria-label="الرئيسية"><img src="assets/ahmed.png" alt="" width="40" height="40"><span>العب مع أحمد</span></a>
+  <div id="roomTag" class="roomtag"></div>
+  <span id="netState" class="netstate"></span>
+  <div class="tools">
+    <button id="btnSound" class="icon" title="الصوت" aria-label="الصوت">🔊</button>
+    <button id="btnLeave" class="icon" title="خروج" aria-label="خروج" hidden>⎋</button>
+  </div>
+</header>
+<main id="view" tabindex="-1"></main>
+<div id="modal" class="modal" hidden><div class="modal-card" role="dialog" aria-modal="true"></div></div>
+<div id="toast" class="toast" role="status"></div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<script src="data/bank.js"></script>
+<script src="data/curated.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/lib.js"></script>
+<script>document.getElementById('btnSound').onclick=e=>{Sound.on=!Sound.on;e.currentTarget.textContent=Sound.on?'🔊':'🔇';};</script>
+<script type="module" src="js/online.js"></script>
+<script>if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => { });</script>
+</body>
+</html>

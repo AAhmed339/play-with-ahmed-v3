@@ -1,0 +1,155 @@
+{
+    "rules":  {
+                  ".read":  false,
+                  ".write":  false,
+                  "v2rooms":  {
+                                  "$room":  {
+                                                "meta":  {
+                                                             ".read":  "auth != null",
+                                                             ".write":  "auth != null \u0026\u0026 !data.exists() \u0026\u0026 newData.child(\u0027host\u0027).val() === auth.uid",
+                                                             ".validate":  "newData.hasChildren([\u0027host\u0027,\u0027kind\u0027,\u0027createdAt\u0027]) \u0026\u0026 newData.child(\u0027host\u0027).isString() \u0026\u0026 newData.child(\u0027kind\u0027).isString() \u0026\u0026 newData.child(\u0027kind\u0027).val().matches(/^(time|letters|party|buzzers)$/) \u0026\u0026 newData.child(\u0027createdAt\u0027).val() === now",
+                                                             "host":  {
+
+                                                                      },
+                                                             "kind":  {
+
+                                                                      },
+                                                             "createdAt":  {
+
+                                                                           },
+                                                             "$other":  {
+                                                                            ".validate":  false
+                                                                        }
+                                                         },
+                                                "private":  {
+                                                                ".read":  "auth != null \u0026\u0026 root.child(\u0027v2rooms\u0027).child($room).child(\u0027meta/host\u0027).val() === auth.uid",
+                                                                ".write":  "auth != null \u0026\u0026 root.child(\u0027v2rooms\u0027).child($room).child(\u0027meta/host\u0027).val() === auth.uid"
+                                                            },
+                                                "heartbeat":  {
+                                                                  ".read":  "auth != null",
+                                                                  ".write":  "auth != null \u0026\u0026 root.child(\u0027v2rooms\u0027).child($room).child(\u0027meta/host\u0027).val() === auth.uid",
+                                                                  ".validate":  "newData.isNumber() \u0026\u0026 newData.val() === now"
+                                                              },
+                                                "info":  {
+                                                             ".read":  "auth != null",
+                                                             ".write":  "auth != null \u0026\u0026 root.child(\u0027v2rooms\u0027).child($room).child(\u0027meta/host\u0027).val() === auth.uid"
+                                                         },
+                                                "views":  {
+                                                              "$uid":  {
+                                                                           ".read":  "auth != null \u0026\u0026 auth.uid === $uid",
+                                                                           ".write":  "auth != null \u0026\u0026 root.child(\u0027v2rooms\u0027).child($room).child(\u0027meta/host\u0027).val() === auth.uid"
+                                                                       }
+                                                          },
+                                                "receipts":  {
+                                                                 "$uid":  {
+                                                                              ".read":  "auth != null \u0026\u0026 auth.uid === $uid",
+                                                                              ".write":  "auth != null \u0026\u0026 root.child(\u0027v2rooms\u0027).child($room).child(\u0027meta/host\u0027).val() === auth.uid"
+                                                                          }
+                                                             },
+                                                "requests":  {
+                                                                 ".read":  "auth != null \u0026\u0026 root.child(\u0027v2rooms\u0027).child($room).child(\u0027meta/host\u0027).val() === auth.uid",
+                                                                 "$uid":  {
+                                                                              ".write":  "(auth != null \u0026\u0026 root.child(\u0027v2rooms\u0027).child($room).child(\u0027meta/host\u0027).val() === auth.uid) || (auth != null \u0026\u0026 auth.uid === $uid \u0026\u0026 root.child(\u0027v2rooms\u0027).child($room).child(\u0027meta\u0027).exists() \u0026\u0026 now \u003c root.child(\u0027v2rooms\u0027).child($room).child(\u0027meta/createdAt\u0027).val() + 86400000 \u0026\u0026 newData.exists())",
+                                                                              ".validate":  "newData.hasChildren([\u0027id\u0027,\u0027body\u0027,\u0027at\u0027]) \u0026\u0026 newData.child(\u0027id\u0027).isString() \u0026\u0026 newData.child(\u0027id\u0027).val().length === 36 \u0026\u0026 newData.child(\u0027body\u0027).isString() \u0026\u0026 newData.child(\u0027body\u0027).val().length \u003c= 150000 \u0026\u0026 newData.child(\u0027at\u0027).val() === now",
+                                                                              "id":  {
+
+                                                                                     },
+                                                                              "body":  {
+
+                                                                                       },
+                                                                              "at":  {
+
+                                                                                     },
+                                                                              "$other":  {
+                                                                                             ".validate":  false
+                                                                                         }
+                                                                          }
+                                                             },
+                                                ".write":  "auth != null \u0026\u0026 data.child(\u0027meta/host\u0027).val() === auth.uid \u0026\u0026 !newData.exists() \u0026\u0026 data.child(\u0027meta/createdAt\u0027).isNumber() \u0026\u0026 now \u003e= data.child(\u0027meta/createdAt\u0027).val() + 86400000 \u0026\u0026 (!data.child(\u0027heartbeat\u0027).exists() || now \u003e data.child(\u0027heartbeat\u0027).val() + 3600000)"
+                                            }
+                              },
+                  "v3rooms":  {
+                                  "$room":  {
+                                                ".validate":  "$room.matches(/^[0-9]{5}$/)",
+                                                ".write":  "auth != null \u0026\u0026 data.child(\u0027meta/owner\u0027).val() === auth.uid \u0026\u0026 !newData.exists()",
+                                                "meta":  {
+                                                             ".read":  "auth != null",
+                                                             ".write":  "auth != null \u0026\u0026 ((!data.exists() \u0026\u0026 newData.child(\u0027owner\u0027).val() === auth.uid) || (data.child(\u0027owner\u0027).val() === auth.uid \u0026\u0026 newData.child(\u0027owner\u0027).val() === auth.uid))",
+                                                             ".validate":  "newData.hasChildren([\u0027owner\u0027,\u0027createdAt\u0027]) \u0026\u0026 newData.child(\u0027owner\u0027).isString()",
+                                                             "owner":  {
+
+                                                                       },
+                                                             "createdAt":  {
+                                                                               ".validate":  "(data.exists() \u0026\u0026 newData.val() === data.val()) || newData.val() === now"
+                                                                           },
+                                                             "leader":  {
+                                                                            ".validate":  "newData.isString() \u0026\u0026 newData.val().length \u003c= 128"
+                                                                        },
+                                                             "$other":  {
+                                                                            ".validate":  false
+                                                                        }
+                                                         },
+                                                "state":  {
+                                                              ".read":  "auth != null",
+                                                              ".write":  "auth != null \u0026\u0026 root.child(\u0027v3rooms\u0027).child($room).child(\u0027meta/owner\u0027).val() === auth.uid"
+                                                          },
+                                                "secret":  {
+                                                               ".read":  "auth != null \u0026\u0026 (auth != null \u0026\u0026 root.child(\u0027v3rooms\u0027).child($room).child(\u0027meta/owner\u0027).val() === auth.uid || root.child(\u0027v3rooms\u0027).child($room).child(\u0027meta/leader\u0027).val() === auth.uid)",
+                                                               ".write":  "auth != null \u0026\u0026 root.child(\u0027v3rooms\u0027).child($room).child(\u0027meta/owner\u0027).val() === auth.uid"
+                                                           },
+                                                "players":  {
+                                                                ".read":  "auth != null",
+                                                                "$uid":  {
+                                                                             ".write":  "auth != null \u0026\u0026 root.child(\u0027v3rooms\u0027).child($room).child(\u0027meta\u0027).exists() \u0026\u0026 (auth.uid === $uid || auth != null \u0026\u0026 root.child(\u0027v3rooms\u0027).child($room).child(\u0027meta/owner\u0027).val() === auth.uid)",
+                                                                             ".validate":  "newData.hasChildren([\u0027name\u0027]) \u0026\u0026 newData.child(\u0027name\u0027).isString() \u0026\u0026 newData.child(\u0027name\u0027).val().length \u003e= 1 \u0026\u0026 newData.child(\u0027name\u0027).val().length \u003c= 24",
+                                                                             "name":  {
+
+                                                                                      },
+                                                                             "team":  {
+                                                                                          ".validate":  "newData.isNumber() \u0026\u0026 newData.val() \u003e= 0 \u0026\u0026 newData.val() \u003c 12"
+                                                                                      },
+                                                                             "at":  {
+
+                                                                                    },
+                                                                             "on":  {
+                                                                                        ".validate":  "newData.isBoolean()"
+                                                                                    },
+                                                                             "$other":  {
+                                                                                            ".validate":  false
+                                                                                        }
+                                                                         }
+                                                            },
+                                                "buzz":  {
+                                                             ".read":  "auth != null \u0026\u0026 root.child(\u0027v3rooms\u0027).child($room).child(\u0027meta/owner\u0027).val() === auth.uid",
+                                                             ".write":  "auth != null \u0026\u0026 root.child(\u0027v3rooms\u0027).child($room).child(\u0027meta/owner\u0027).val() === auth.uid",
+                                                             "$uid":  {
+                                                                          ".write":  "auth != null \u0026\u0026 auth.uid === $uid \u0026\u0026 !data.exists() \u0026\u0026 newData.exists() \u0026\u0026 root.child(\u0027v3rooms\u0027).child($room).child(\u0027players\u0027).child($uid).exists()",
+                                                                          ".validate":  "newData.hasChildren([\u0027t\u0027,\u0027q\u0027]) \u0026\u0026 newData.child(\u0027t\u0027).val() === now \u0026\u0026 newData.child(\u0027q\u0027).isString()"
+                                                                      }
+                                                         },
+                                                "inbox":  {
+                                                              ".read":  "auth != null \u0026\u0026 root.child(\u0027v3rooms\u0027).child($room).child(\u0027meta/owner\u0027).val() === auth.uid",
+                                                              ".write":  "auth != null \u0026\u0026 root.child(\u0027v3rooms\u0027).child($room).child(\u0027meta/owner\u0027).val() === auth.uid",
+                                                              "$msg":  {
+                                                                           ".write":  "auth != null \u0026\u0026 !data.exists() \u0026\u0026 newData.child(\u0027by\u0027).val() === auth.uid \u0026\u0026 root.child(\u0027v3rooms\u0027).child($room).child(\u0027meta\u0027).exists()",
+                                                                           ".validate":  "newData.hasChildren([\u0027by\u0027,\u0027type\u0027,\u0027at\u0027]) \u0026\u0026 newData.child(\u0027type\u0027).isString() \u0026\u0026 newData.child(\u0027at\u0027).val() === now"
+                                                                       }
+                                                          },
+                                                "clock":  {
+                                                              "$uid":  {
+                                                                           ".read":  "auth != null \u0026\u0026 auth.uid === $uid",
+                                                                           ".write":  "auth != null \u0026\u0026 auth.uid === $uid \u0026\u0026 root.child(\u0027v3rooms\u0027).child($room).child(\u0027meta\u0027).exists()",
+                                                                           ".validate":  "newData.val() === now"
+                                                                       }
+                                                          },
+                                                "priv":  {
+                                                             ".write":  "auth != null \u0026\u0026 root.child(\u0027v3rooms\u0027).child($room).child(\u0027meta/owner\u0027).val() === auth.uid",
+                                                             "$uid":  {
+                                                                          ".read":  "auth != null \u0026\u0026 auth.uid === $uid",
+                                                                          ".write":  "auth != null \u0026\u0026 root.child(\u0027v3rooms\u0027).child($room).child(\u0027meta/owner\u0027).val() === auth.uid"
+                                                                      }
+                                                         }
+                                            }
+                              }
+              }
+}

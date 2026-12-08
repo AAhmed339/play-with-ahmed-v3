@@ -1,0 +1,11 @@
+{
+  "name": "العب مع أحمد",
+  "short_name": "العب مع أحمد",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0a1428",
+  "theme_color": "#0a1428",
+  "icons": [{ "src": "assets/ahmed.png", "sizes": "360x371", "type": "image/png" }]
+}
