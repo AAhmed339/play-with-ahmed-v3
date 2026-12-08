@@ -21,7 +21,7 @@ async function firebaseNet() {
   await auth.authStateReady();
   const user = auth.currentUser || (await A.signInAnonymously(auth)).user;
   let offset = 0, synced = false; D.onValue(D.ref(db, '.info/serverTimeOffset'), s => { if (!synced) offset = s.val() || 0; });
-  let online = true; D.onValue(D.ref(db, '.info/connected'), s => { online = !!s.val(); net.onStatus && net.onStatus(online); });
+  let online = true;
   const r = p => D.ref(db, `${ROOT}/${p}`);
   const fix = v => JSON.parse(JSON.stringify(v), (k, x) => (x && x['.sv'] === 'timestamp') ? D.serverTimestamp() : x);
   const net = {
@@ -53,6 +53,8 @@ async function firebaseNet() {
     /** ينشئ الغرفة فقط إن لم تكن موجودة (القواعد ترفض الكتابة فوق غرفة قائمة) */
     async create(code, meta) { try { await D.set(r(`${code}/meta`), fix(meta)); return true; } catch { return false; } },
   };
+  // بعد تعريف net: أول استدعاء لهذا المستمع قد يأتي فورًا
+  D.onValue(D.ref(db, '.info/connected'), s => { online = !!s.val(); net.onStatus && net.onStatus(online); });
   return net;
 }
 

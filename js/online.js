@@ -82,10 +82,20 @@ function createForm() {
 function enter(c, m) {
   code = c; meta = m; ss.set('room', { code });
   unsub.forEach(f => f && f()); unsub = [];
-  unsub.push(net.on(c + '/meta', v => { if (!v) { ss.set('room', null); toast('انتهت الغرفة'); return home(); } meta = v; draw(); }));
+  /* الأسرار للمنشئ والقائد فقط: Firebase يلغي المستمع المرفوض نهائيًا، فنشترك فقط عند الصلاحية
+     ونعيد الاشتراك إذا صار هذا الجهاز قائدًا (أو لم يعد) أثناء اللعب */
+  let secOff = null, secFor = null;
+  const secWatch = () => {
+    const want = !!(isHost() || isLeader());
+    if (want === secFor) return; secFor = want;
+    if (secOff) { secOff(); secOff = null; } secret = null;
+    if (want) secOff = net.on(c + '/secret', v => { secret = v; draw(); });
+  };
+  unsub.push(() => { if (secOff) secOff(); secOff = null; });
+  unsub.push(net.on(c + '/meta', v => { if (!v) { ss.set('room', null); toast('انتهت الغرفة'); return home(); } meta = v; secWatch(); draw(); }));
   unsub.push(net.on(c + '/state', v => { state = v; draw(); }));
   unsub.push(net.on(c + '/players', v => { players = v || {}; if (isHost()) Engine.onPlayers(); draw(); }));
-  unsub.push(net.on(c + '/secret', v => { secret = v; draw(); })); // يُرفض لغير المنشئ والقائد في Firebase، فيبقى null
+  secWatch();
   unsub.push(net.on(`${c}/priv/${me()}`, v => { priv = v; draw(); }));
   if (isHost()) Engine.start();
   net.syncClock(`${c}/clock/${me()}`).then(b => b && console.info('clock sync rtt', Math.round(b.rtt), 'ms'));
