@@ -1,3 +1,4 @@
+import { SECRET_ONLINE } from './secret-online.js';
 /* ألعاب اللعب الجماعي المتصل: لمّة أحمد (13 لعبة) وتحدي الوقت.
    كل لعبة كائن فيه:
    - جانب المحرك (يعمل في جهاز شاشة العرض فقط): start / next / msg / cmd / onDeadline / resume — تستقبل X
@@ -741,6 +742,7 @@ const unique = {
 
 /* ============ السجل ============ */
 export const GAMES = {
+  ...SECRET_ONLINE,
   time,
   quiz: mcGame({ id: 'quiz', name: 'أسئلة عامة', short: 'اختيار من متعدد للجميع', rules: 'السؤال وخياراته في كل جوال. الكل يجيب معًا، والإجابة الصحيحة بنقاط حسب الصعوبة، وأسرع إجابة صحيحة +1. في الفرق: أول إجابة من الفريق تُعتمد.',
     pool: cfg => MC.all().filter(x => cfg.diff === 'all' || x.d === cfg.diff), fields: () => [Fd.rounds(10), Fd.diff, Fd.secs(20, [10, 20, 30]), { k: 'scoring', label: 'النقاط', def: 'diff', opts: [['diff', 'حسب الصعوبة 1–3'], ['flat', 'نقطة لكل سؤال']] }] }),
@@ -763,5 +765,5 @@ export const GAMES = {
   estimate, family, spy, charades, bomb, unique,
 };
 Object.entries(GAMES).forEach(([id, g]) => { g.id = id; g.icon = g.icon || id; });
-export const GAME_ORDER = ['unique', 'time', 'quiz', 'truefalse', 'link', 'proverb', 'islamic', 'who', 'career', 'estimate', 'hilo', 'family', 'spy', 'charades', 'bomb'];
+export const GAME_ORDER = ['unique', 'time', 'quiz', 'truefalse', 'link', 'proverb', 'islamic', 'who', 'career', 'estimate', 'hilo', 'family', 'spy', 'charades', 'bomb', 'mafia', 'guess'];
 export { gainTable };
