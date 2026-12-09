@@ -155,3 +155,12 @@ const Hex = {
       <rect x="0" y="0" width="${pad}" height="${vh}" rx="12" fill="${colors[0]}"/><rect x="${vw - pad}" y="0" width="${pad}" height="${vh}" rx="12" fill="${colors[0]}"/>${cells}</svg>`;
   },
 };
+
+/* ثيم اللعبة الحالية: يغيّر html[data-game] ولون شريط المتصفح */
+const GAME_BAR = { home: '#0a0f24', time: '#ffe2c2', letters: '#5b2d8e', buzzers: '#f2f1ff', party: '#0c111d' };
+function setGameTheme(g) {
+  if (!GAME_BAR[g]) g = 'home';
+  document.documentElement.dataset.game = g;
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = GAME_BAR[g];
+}
+window.setGameTheme = setGameTheme;

@@ -78,6 +78,7 @@ const App = {
     closeModal(); this.setTurn(-1);
     const view = $('#view'); view.innerHTML = '';
     const r = this.routes[name] || this.routes.home;
+    setGameTheme(({ time: 'time', practice: 'time', letters: 'letters', buzzers: 'buzzers', party: 'party' })[name] || 'home');
     const res = r(view, params);
     if (typeof res === 'function') this.onLeave(res);
     if (name !== location.hash.slice(1)) history.replaceState(null, '', '#' + name);

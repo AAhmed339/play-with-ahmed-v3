@@ -151,7 +151,7 @@ function exitRoom() {
   Engine.stop();
   ss.set('room', null); unsub.forEach(f => f && f()); unsub = [];
   code = ''; meta = null; state = null; players = {}; secret = null; priv = null; lastSig = '';
-  $('#roomTag').textContent = ''; $('#btnLeave').hidden = true; home();
+  $('#roomTag').textContent = ''; $('#btnLeave').hidden = true; setGameTheme('home'); home();
 }
 
 /* المشاركون: الفرق في وضع الفرق، واللاعبون (بترتيب الدخول) في الوضع الفردي */
@@ -169,6 +169,7 @@ const send = (type, data = {}) => net.push(code + '/inbox', { by: me(), type, at
 let lastSig = '';
 function draw() {
   if (!state || !meta) return;
+  const v = state.view; setGameTheme(v === 'letters' ? 'letters' : v === 'buzz' ? 'buzzers' : v === 'game' && state.G ? (state.G.id === 'time' ? 'time' : 'party') : 'home');
   const myP = players[me()];
   if (!isHost() && !myP && !isLeader()) return joinForm();
   const sig = JSON.stringify([state, players, meta, secret, priv]); if (sig === lastSig) return; lastSig = sig;
