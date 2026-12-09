@@ -14,10 +14,7 @@ App.routes.home = view => {
       <button class="card tile" data-go="party"><span class="tag">${P.length} لعبة</span><span class="ic">${ICONS.party}</span><b>لمّة أحمد</b><small>أسئلة، روابط، أمثال، مين أنا، إجابات الناس، الجاسوس، القنبلة والمزيد.</small></button>
       <button class="card tile" data-go="buzzers"><span class="tag">كشف الضغط المبكر</span><span class="ic">${ICONS.buzzers}</span><b>تحدي الأزرار</b><small>من يضغط أولًا؟ ترتيب دقيق بفوارق الملّي ثانية مع لوحة مفاتيح أو لمس متعدد.</small></button>
     </div>
-    <h2 class="section-title">ألعاب لمّة أحمد</h2>
-    <div class="grid">${P.map(g => `<button class="card tile mini" data-party="${g.id}"><span class="ic">${g.icon}</span><span class="tx"><b>${esc(g.name)}</b><small>${esc(g.short)}</small></span></button>`).join('')}</div>
   </div>`));
-  $$('[data-party]', view).forEach(b => b.onclick = () => App.go('party', { id: b.dataset.party }));
 };
 
 App.routes.teams = view => {
