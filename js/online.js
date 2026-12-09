@@ -93,7 +93,7 @@ function enter(c, m) {
   };
   unsub.push(() => { if (secOff) secOff(); secOff = null; });
   unsub.push(net.on(c + '/meta', v => { if (!v) { toast('انتهت الغرفة'); return exitRoom(); } meta = v; secWatch(); draw(); }));
-  unsub.push(net.on(c + '/state', v => { state = v; draw(); }));
+  unsub.push(net.on(c + '/state', v => { state = v; hostBack(); draw(); }));
   unsub.push(net.on(c + '/players', v => {
     players = v || {};
     // انقطاع الصفحة السابقة قد يصل للخادم بعد عودتنا فيضع on:false؛ نصححه ما دمنا متصلين
@@ -113,12 +113,36 @@ function enter(c, m) {
 /* «متصل» من جديد بعد تحديث الصفحة أو عودة الإنترنت (onDisconnect يضع on:false عند كل انقطاع) */
 async function markOnline() {
   if (!code || !net) return;
+  if (isHost()) { net.onDisconnect(code + '/state', { hostOff: TS }); hostBack(); }
   const p = `${code}/players/${me()}`;
   try { if (!(await net.get(p + '/name'))) return; await net.update(p, { on: true }); net.onDisconnect(p, { on: false }); } catch (e) { console.warn('online', e); }
 }
 
-$('#btnLeave').onclick =() => confirmBox(isHost() ? 'إغلاق الغرفة على الجميع؟' : 'الخروج من الغرفة؟', async () => {
-  if (isHost()) await net.remove(code); else await net.remove(`${code}/players/${me()}`);
+/* غياب القائد: إذا أُغلقت صفحة شاشة العرض (منشئ الغرفة) تُكتب hostOff تلقائيًا، فإن لم يرجع خلال
+   GRACE تُغلق الغرفة عند الجميع. وإذا انقطع القائد (لاعب جُعل قائدًا) تنتهي اللعبة الجارية للجميع.
+   المهلة القصيرة تحمي من تحديث الصفحة أو انقطاع لحظي للإنترنت. */
+const GRACE = 20000;
+function hostBack() {
+  if (!isHost() || !state || !state.hostOff || net.online === false) return;
+  if (net.now() - state.hostOff > GRACE) { toast('أُغلقت الغرفة لأن شاشة القائد غابت', 4000); net.remove(code).catch(() => { }); return exitRoom(); }
+  net.update(code + '/state', { hostOff: null }).catch(() => { });
+}
+const goneBar = document.body.appendChild(h('<div class="gonebar" role="alert" hidden></div>'));
+function goneCheck() {
+  let msg = '';
+  if (code && state && meta) {
+    if (state.hostOff && !isHost()) {
+      const left = Math.ceil((GRACE - (net.now() - state.hostOff)) / 1000);
+      if (left <= 0) { toast('أغلق القائد اللعبة', 4000); return exitRoom(); }
+      msg = `خرج القائد — تُغلق اللعبة خلال ${left} ث إن لم يرجع`;
+    } else if (meta.leader && meta.leader !== meta.owner && state.view !== 'lobby' && (players[meta.leader] || {}).on === false) msg = 'خرج القائد — تنتهي اللعبة للجميع إن لم يرجع';
+  }
+  goneBar.hidden = !msg; if (msg && goneBar.textContent !== msg) goneBar.textContent = msg;
+}
+
+$('#btnLeave').onclick = () => confirmBox(isHost() ? 'إغلاق الغرفة على الجميع؟' : isLeader() ? 'إنهاء اللعبة للجميع والخروج؟' : 'الخروج من الغرفة؟', async () => {
+  if (isHost()) await net.remove(code);
+  else { if (isLeader() && state && state.view !== 'lobby') await send('cmd', { cmd: 'stop' }); await net.remove(`${code}/players/${me()}`); }
   exitRoom();
 });
 
@@ -545,6 +569,7 @@ function buzzScreen({ big, control }) {
 const nameOf_ = uid => (players[uid] || {}).name || '?';
 
 function updateTimers() {
+  goneCheck();
   $$('[data-deadline]').forEach(el => { const d = +el.dataset.deadline; if (!d) { el.textContent = ''; return; } const s = Math.max(0, Math.ceil((d - net.now()) / 1000)); el.textContent = s ? s + ' ث' : ''; el.classList.toggle('low', s <= 5); });
 }
 
@@ -559,7 +584,7 @@ const Engine = (() => {
     if (started) return; started = true; ready = false; queue = [];
     offs = [
       // الرسائل التي تصل قبل اكتمال استعادة الحالة (بعد تحديث الصفحة) تنتظر ولا تضيع
-      net.on(code + '/state', v => { if (S) return; if (v) { S = v; resume().finally(flush); } else flush(); }),
+      net.on(code + '/state', v => { if (S) return; if (v) { S = v; delete S.hostOff; resume().finally(flush); } else flush(); }),
       net.onAdded(code + '/inbox', (k, m) => { net.remove(code + '/inbox/' + k); if (!(m && m.by)) return; if (ready) handle(m); else queue.push(m); }),
       net.on(code + '/buzz', v => { if (S && S.view === 'buzz') bOnBuzz(v || {}); else onBuzz(v || {}); }),
     ];
@@ -604,7 +629,13 @@ const Engine = (() => {
     if (S.B) return bSchedule();
     if (S.L.phase === 'buzz' && !S.L.openAt) S.L.openAt = net.now(); schedule();
   }
-  function onPlayers() { }
+  /* القائد (لاعب جُعل قائدًا) انقطع: إن لم يرجع خلال المهلة تنتهي اللعبة الجارية للجميع */
+  let lt = null;
+  const leaderGone = () => { const L = meta && meta.leader && meta.leader !== meta.owner && players[meta.leader]; return !!(L && L.on === false && S && S.view !== 'lobby'); };
+  function onPlayers() {
+    if (!leaderGone()) { clearTimeout(lt); lt = null; return; }
+    if (!lt) lt = setTimeout(() => { lt = null; if (leaderGone()) { cmd(me(), 'stop'); toast('خرج القائد فانتهت اللعبة', 4000); } }, GRACE);
+  }
 
   function handle(m) {
     if (!S) return;

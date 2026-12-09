@@ -244,6 +244,9 @@
     'محاولة جديدة': 'Try again', 'المدة الحقيقية:': 'Real duration:', 'تقديرك': 'your guess',
     '🎯 تجربة': '🎯 Practice', 'تجربة حرة: العب لحالك بدون غرفة ولا قائد ولا نقاط، وجرّب الأنواع الثلاثة قد ما تبي.': 'Free practice: play solo — no room, no leader, no points — and try all three modes as much as you like.',
     'ما بدأت اللعبة': "The game didn't start", 'تمام': 'OK',
+    'أُغلقت الغرفة لأن شاشة القائد غابت': "The room closed because the leader's screen was away", 'أغلق القائد اللعبة': 'The leader closed the game',
+    'خرج القائد — تنتهي اللعبة للجميع إن لم يرجع': "The leader left — the game ends for everyone unless they're back", 'خرج القائد فانتهت اللعبة': 'The leader left, so the game ended',
+    'إنهاء اللعبة للجميع والخروج؟': 'End the game for everyone and leave?',
     'ما دخل أي لاعب بعد. افتحوا الرابط من الجوالات واكتبوا الرمز، أو اضغط «🎮 ألعب من هذا الجهاز» في قائمة الحاضرين.': 'No players have joined yet. Open the link on phones and enter the code, or tap “🎮 Play on this device” in the players list.',
     'لعبة الحروف مباراة بين فريقين: نحتاج لاعبًا واحدًا على الأقل في كل فريق.': 'Letter Hive is a match between two teams: we need at least one player in each team.',
     'لعبة الحروف مباراة: نحتاج لاعبَين على الأقل.': 'Letter Hive is a match: we need at least two players.',
@@ -263,6 +266,7 @@
     [/^من (\d+) إلى (\d+) فرق\. اكتب أسماء لاعبي كل فريق ليتناوبوا على الإجابة، وسيظهر اسم صاحب الدور في كل سؤال\. الأسماء اختيارية\. لكل طريقة قائمتها ونقاطها المحفوظة\.$/, '$1 to $2 teams. Add member names so they take turns answering; the current player is shown on each question. Names are optional. Each mode keeps its own list and scores.'],
     [/^من (\d+) إلى (\d+) لاعبين، كل لاعب له نقاطه ودوره\. لكل طريقة قائمتها ونقاطها المحفوظة\.$/, '$1 to $2 players, each with their own points and turns. Each mode keeps its own list and scores.'],
     [/^بنك المحتوى: $/, 'Content bank: '], [/^سؤالًا وبطاقة بعد التنقيح، إضافة إلى (\d+) كلمة تمثيل و(\d+) تصنيفًا للقنبلة\.$/, 'questions and cards after cleanup, plus $1 charades words and $2 bomb categories.'],
+    [/^خرج القائد — تُغلق اللعبة خلال (\d+) ث إن لم يرجع$/, "The leader left — the game closes in $1 s unless they're back"],
     [/^حذف «(.*)»؟$/, 'Delete “$1”?'], [/^(\d+) لاعبين$/, '$1 players'], [/^(\d+) فرق$/, '$1 teams'],
   ];
   const AR = /[؀-ۿ]/;

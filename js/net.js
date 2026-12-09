@@ -91,7 +91,8 @@ function localNet() {
       const seen = new Set(); const s = t => { const v = getAt(t, p) || {}; for (const k of Object.keys(v).sort()) if (!seen.has(k)) { seen.add(k); cb(k, v[k]); } };
       subs.add(s); setTimeout(() => s(load())); return () => subs.delete(s);
     },
-    onDisconnect() { },
+    // محاكاة Firebase: كتابات الانقطاع تُنفَّذ عند إغلاق التبويب
+    onDisconnect(p, v) { (net._dis = net._dis || new Map()).set(p, v); if (!net._disOn) { net._disOn = true; addEventListener('pagehide', () => subs.clear() || net._dis.forEach((x, k) => { if (getAt(load(), k.split('/')[0] + '/meta')) net.update(k, x); })); } },
     async syncClock() { return { rtt: 0, off: 0 }; },
     async create(code, meta) { if (getAt(load(), code + '/meta')) return false; await net.set(code + '/meta', meta); return true; },
   };
