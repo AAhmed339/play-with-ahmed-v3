@@ -132,3 +132,8 @@ table.res td,table.res th{border-color:var(--line)}
 /* الاتجاه الإنجليزي */
 html[dir=ltr] .tile .tag{left:auto;right:12px}
 html[dir=ltr] .options,html[dir=ltr] .opt{text-align:left}
+
+/* شريط غياب القائد */
+.gonebar{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:60;max-width:92vw;padding:12px 22px;border-radius:999px;background:linear-gradient(135deg,#ff5577,#ff9f43);color:#fff;font-weight:800;font-size:17px;text-align:center;box-shadow:0 10px 30px rgba(255,85,119,.45);animation:gonepulse 1.2s ease-in-out infinite alternate}
+.gonebar[hidden]{display:none}
+@keyframes gonepulse{from{opacity:.85}to{opacity:1}}
