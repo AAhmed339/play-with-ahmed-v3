@@ -1,7 +1,7 @@
-﻿/* طھط®ط²ظٹظ† ط¯ظˆظ† ط§طھطµط§ظ„: ظƒظ„ ظ…ظ„ظپط§طھ ط§ظ„ظ…ظ†طµط© ظ…ط­ظ„ظٹط©طŒ ظپطھظƒظپظٹ ط²ظٹط§ط±ط© ظˆط§ط­ط¯ط© */
-const V = 'pwa3-v18';
+/* طھط®ط²ظٹظ† ط¯ظˆظ† ط§طھطµط§ظ„: ظƒظ„ ظ…ظ„ظپط§طھ ط§ظ„ظ…ظ†طµط© ظ…ط­ظ„ظٹط©طŒ ظپطھظƒظپظٹ ط²ظٹط§ط±ط© ظˆط§ط­ط¯ط© */
+const V = 'pwa3-v19';
 const FILES = ['./', 'index.html', 'online.html', 'css/style.css', 'css/online.css', 'css/theme.css', 'js/i18n.js', 'js/lib.js', 'js/icons.js', 'js/core.js', 'js/time.js', 'js/letters.js',
-  'js/buzzers.js', 'js/party.js', 'js/home.js', 'js/net.js', 'js/online.js', 'js/online-games.js', 'data/bank.js', 'data/curated.js', 'data/unique.js', 'assets/ahmed.png', 'manifest.json'];
+  'js/buzzers.js', 'js/party.js', 'js/guess-art.js', 'js/secret-games.js', 'js/secret-local.js', 'js/secret-online.js', 'js/home.js', 'js/net.js', 'js/online.js', 'js/online-games.js', 'data/bank.js', 'data/curated.js', 'data/unique.js', 'assets/ahmed.png', 'manifest.json'];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => Promise.all(FILES.map(f => c.add(f).catch(() => { })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
