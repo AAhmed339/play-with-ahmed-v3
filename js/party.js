@@ -383,9 +383,79 @@ function runBomb(body, meta, game, cfg) {
   };
 }
 
+/* ---------- خلك مختلف: الجهاز يمر على الجميع، كل واحد يكتب سرًا ثم تنكشف الإجابات معًا ---------- */
+function runUnique(body, meta, game, cfg, again) {
+  const N = App.teams.length;
+  loop(body, meta, cfg.rounds, ({ award, next }) => {
+    App.setTurn(-1);
+    const x = App.draw(game.id, window.UNIQUE, y => y.c), subs = []; let k = 0;
+    const ask = () => {
+      body.innerHTML = ''; if (k >= N) return review();
+      const i = k, member = App.isTeams ? App.nextMember(i) : ''; App.setTurn(i);
+      const st = h(`<div class="stage" style="max-width:640px;margin:0 auto;text-align:center"><div class="row center"><span class="pill"><b class="num">${k + 1}</b> من <b class="num">${N}</b></span></div>
+        <h2>مرّر الجهاز إلى ${teamName(i)}${member ? ` — يكتب <b>${esc(member)}</b>` : ''}</h2><p class="lead">لا تخلي أحد يشوف الشاشة! عندك ${cfg.secs} ثانية بعد الضغط.</p>
+        <div class="row center"><button class="btn primary big" data-ready>أنا جاهز</button></div></div>`);
+      body.appendChild(st); $('[data-ready]', st).onclick = () => write(i);
+    };
+    const write = i => {
+      body.innerHTML = '';
+      const st = h(`<div class="stage" style="max-width:640px;margin:0 auto"><div class="row"><span class="pill">يكتب: ${teamName(i)}</span><span class="spacer"></span><div data-t></div></div>
+        <div class="card qbox"><span class="meta">اكتب إجابة صحيحة لا يكتبها غيرك!</span>${esc(x.c)}</div>
+        <div class="judge"><input type="text" autocomplete="off" placeholder="إجابتك" enterkeyhint="send"><button class="btn primary">أرسل وأخفِ</button></div></div>`);
+      body.appendChild(st);
+      const inp = $('input', st); let done = false;
+      const send = take => { if (done) return; done = true; t.stop(); const v = inp.value.trim().slice(0, 40); if (take && v) subs.push({ i, text: v }); k++; ask(); };
+      const t = countdown($('[data-t]', st), cfg.secs, { onEnd: () => send(false) }); // ما لم يُرسل قبل انتهاء الوقت لا يُحسب
+      $('button', st).onclick = () => { if (inp.value.trim()) { Sound.tick(); send(true); } };
+      inp.onkeydown = e => { if (e.key === 'Enter' && inp.value.trim()) { Sound.tick(); send(true); } };
+      inp.focus();
+    };
+    const review = () => { // توحيد طرق الكتابة: ما في القائمة يُردّ إلى صيغته، وغيره يُقارن ببعضه
+      App.setTurn(-1);
+      const items = x.i, unk = [];
+      const list = subs.map(s => {
+        const r = Ar.match(s.text, items[0], items.slice(1)); let key;
+        if (r.ok) key = 'k:' + r.target;
+        else { const u = unk.find(u => Ar.match(s.text, u.text).ok); key = u ? u.key : 'u:' + unk.length; if (!u) unk.push({ text: s.text, key }); }
+        return { ...s, known: r.ok, std: r.ok ? r.target : '', key, ok: true };
+      });
+      const st = h(`<div class="stage"><div class="card qbox"><span class="meta">الفئة</span>${esc(x.c)}</div><div data-l></div><div data-v></div><div data-n></div></div>`);
+      body.appendChild(st);
+      let judged = false;
+      const draw = () => {
+        const L = $('[data-l]', st);
+        if (!list.length) { L.innerHTML = '<p class="note" style="text-align:center">لم يكتب أحد إجابة في الوقت</p>'; return; }
+        const tag = s => !judged ? (s.ok ? (s.known ? '' : '<small>(ليست في القائمة)</small>') : '<small>مرفوضة</small>')
+          : s.st === 'win' ? '<b style="color:var(--ok)">✓ منفرد +1</b>' : s.st === 'dup' ? '<b style="color:var(--bad)">✗ مكررة</b>' : '<b style="color:var(--bad)">✗ غير صحيحة</b>';
+        L.innerHTML = `<div class="blist">${list.map((s, n) => { const t = App.teams[s.i]; return `<div class="brow ${(judged ? s.st === 'win' : s.ok) ? '' : 'foul'}" style="--c:${t.color}" data-row="${n}" ${judged ? '' : 'role="button" tabindex="0"'}>
+          <b>${esc(t.name)}</b><span class="spacer"></span><span>«${esc(s.text)}»</span>${s.std && Ar.core(s.std) !== Ar.core(s.text) ? `<small>= ${esc(s.std)}</small>` : ''}${tag(s)}</div>`; }).join('')}</div>`;
+        if (!judged) $$('[data-row]', L).forEach(r => r.onclick = () => { const s = list[+r.dataset.row]; s.ok = !s.ok; draw(); });
+      };
+      const finish = () => {
+        judged = true; const cnt = {}, won = [];
+        list.forEach(s => { if (s.ok) cnt[s.key] = (cnt[s.key] || 0) + 1; });
+        list.forEach(s => { s.st = !s.ok ? 'bad' : cnt[s.key] > 1 ? 'dup' : 'win'; if (s.st === 'win') { won.push(s.i); award(s.i, 1); } });
+        list.sort((a, b) => a.key < b.key ? -1 : a.key > b.key ? 1 : 0); draw();
+        const miss = App.teams.map((_, i) => i).filter(i => !subs.some(s => s.i === i));
+        $('[data-v]', st).innerHTML = `<div class="verdict ${won.length ? 'ok' : 'bad'}">${won.length ? `🎯 انفرد بإجابته: ${won.map(teamName).join('، ')} (+1)` : 'لم ينفرد أحد هذه الجولة'}</div>${miss.length ? `<p class="note" style="text-align:center">لم يكتب في الوقت: ${miss.map(teamName).join('، ')}</p>` : ''}`;
+        won.length ? Sound.ok() : Sound.bad(); $('[data-n]', st).innerHTML = ''; $('[data-n]', st).appendChild(nextBtn(next));
+      };
+      draw();
+      if (list.some(s => !s.known)) { // إجابة خارج القائمة: مقبولة، ويمكن رفضها بلمسة قبل الاعتماد
+        $('[data-v]', st).innerHTML = '<p class="note" style="text-align:center">اضغط على أي إجابة خاطئة لرفضها، ثم «اعتمد»</p>';
+        $('[data-n]', st).appendChild(nextBtn(finish, 'اعتمد ✔'));
+      } else finish();
+    };
+    ask();
+  }, again, { turnBased: false });
+}
+
 /* ---------- سجل الألعاب ---------- */
 const B = window.BANK;
 window.PARTY_GAMES = [
+  { id: 'unique', name: 'خلك مختلف', icon: '🎯', short: 'فكّر مثل ما تبي، بس لا تفكّر مثل غيرك!', rules: 'تظهر فئة، مثل «مدينة سعودية»، ويمر الجهاز على الجميع: كل فريق يكتب إجابة صحيحة سرًا. ثم تنكشف الإجابات معًا: الصحيحة التي لم يكتبها غيرك نقطة، والمكررة أو الخاطئة أو المتأخرة لا شيء. التحكيم يوحّد طرق الكتابة («أبها» و«ابها»).',
+    pool: () => window.UNIQUE, fields: () => [{ ...ROUNDS, label: 'عدد الجولات', def: 7, opts: [[3, '3'], [5, '5'], [7, '7'], [10, '10']] }, { ...SECS, def: 15, opts: [[10, '10 ث'], [15, '15 ث'], [20, '20 ث'], [30, '30 ث']] }],
+    run(b, m, cfg, again) { runUnique(b, m, this, cfg, again); } },
   { id: 'quiz', name: 'أسئلة عامة', icon: '❓', short: 'اختيار من متعدد مع فرصة سرقة', rules: 'سؤال لكل فريق بالدور مع أربعة خيارات. الإجابة الخاطئة تمنح الفريق التالي فرصة سرقة بنقطة واحدة.',
     pool: cfg => MC.all().filter(x => (cfg.diff === 'all' || x.d === cfg.diff) && (cfg.cat === 'all' || x.c === cfg.cat)),
     fields: () => [TURNS(), DIFFF, { k: 'cat', label: 'التصنيف', def: 'all', opts: [['all', 'الكل'], ...[...new Set(MC.all().map(x => x.c))].map(c => [c, c])] }, SECS, { k: 'scoring', label: 'النقاط', def: 'diff', opts: [['diff', 'حسب الصعوبة 1–3'], ['flat', 'نقطة لكل سؤال']] }],
@@ -416,7 +486,7 @@ window.PARTY_GAMES = [
   { id: 'bomb', name: 'القنبلة', icon: '💣', short: 'مرّر قبل أن تنفجر', rules: 'تصنيف واحد وقنبلة بمؤقت مخفي. قل كلمة ومرّر الجهاز. من تنفجر عنده يخسر، وتأخذ بقية الفرق نقطة.',
     pool: () => B.categories, fields: () => [{ k: 'min', label: 'أقل مدة', def: 20, opts: [[10, '10 ث'], [20, '20 ث'], [30, '30 ث']] }, { k: 'max', label: 'أطول مدة', def: 50, opts: [[40, '40 ث'], [50, '50 ث'], [70, '70 ث']] }], run(b, m, cfg) { runBomb(b, m, this, cfg); } },
 ];
-window.PARTY_GAMES.forEach(g => { g.icon = ICONS[g.id] || g.icon; g.count = cfg => App.remaining(g.id, g.pool(cfg), x => typeof x === 'string' ? x : (g.id === 'who' || g.id === 'career') ? x.a : x.q); });
+window.PARTY_GAMES.forEach(g => { g.icon = ICONS[g.id] || g.icon; g.count = cfg => App.remaining(g.id, g.pool(cfg), x => typeof x === 'string' ? x : (g.id === 'who' || g.id === 'career') ? x.a : g.id === 'unique' ? x.c : x.q); });
 
 App.routes.party = (view, { id }) => {
   const g = window.PARTY_GAMES.find(x => x.id === id);
@@ -430,6 +500,7 @@ App.routes.party = (view, { id }) => {
   const start = cfg => {
     if (g.id === 'bomb' && cfg.min >= cfg.max) return toast('أقل مدة يجب أن تكون أصغر من أطول مدة');
     if (!g.pool(cfg).length) return toast('لا توجد أسئلة بهذه الإعدادات');
+    if (g.id === 'unique' && App.teams.length < 2) return toast(U('نحتاج فريقين على الأقل'));
     g.run(body, meta, cfg, () => settingsCard(body, g, g.fields(), start));
   };
   settingsCard(body, g, g.fields(), start);
