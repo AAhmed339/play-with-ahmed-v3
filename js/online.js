@@ -38,7 +38,9 @@ function home() {
       <input class="codein num" inputmode="numeric" maxlength="5" placeholder="12345" value="${esc(pre)}" aria-label="رمز الغرفة">
       <button class="btn primary big" data-join>دخول</button></div>
     <div class="card stage"><h2>إنشاء غرفة</h2><p class="lead">هذا الجهاز يصبح شاشة العرض ويدير اللعبة. يُفضّل جهاز كبير أو تلفاز، ويبقى مفتوحًا طوال اللعب.</p>
-      <button class="btn big" data-create>إنشاء غرفة جديدة</button></div></div>`));
+      <button class="btn big" data-create>إنشاء غرفة جديدة</button></div>
+    <div class="card stage"><h2>🎯 تجربة تحدي الوقت</h2><p class="lead">العب لحالك بدون غرفة ولا قائد: من أسرع، خمّن الوقت، والسيف — محاولات بلا نهاية.</p>
+      <a class="btn big" href="index.html#practice" style="text-align:center;text-decoration:none">ابدأ التجربة</a></div></div>`));
   const inp = $('.codein', view);
   const go = async () => {
     const c = inp.value.replace(/\D/g, ''); if (c.length !== 5) return toast('الرمز من 5 أرقام');

@@ -235,6 +235,13 @@
     '🎮 ألعب من هذا الجهاز': '🎮 Play on this device', 'ألعب من هذا الجهاز': 'Play on this device',
     'ما دخل أي لاعب بعد: افتحوا الرابط من الجوالات واكتبوا الرمز، أو اضغط «ألعب من هذا الجهاز»': 'No players yet: open the link on phones and enter the code, or tap “Play on this device”',
     'نحتاج لاعبين في فريقين مختلفين على الأقل': 'We need players in at least two different teams', 'اكتب اسمك': 'Enter your name', 'اختر فريقك': 'Choose your team',
+    // التجربة الحرة
+    'تجربة تحدي الوقت': 'Time Challenge practice', '🎯 تجربة تحدي الوقت': '🎯 Time Challenge practice', '🎯 تجربة حرة': '🎯 Free practice', 'ابدأ التجربة': 'Start practice',
+    'العب لحالك بدون غرفة ولا قائد: من أسرع، خمّن الوقت، والسيف — محاولات بلا نهاية.': 'Play solo — no room, no leader: Fastest, Guess the time and The Sword, unlimited tries.',
+    'تجربة حرة: العب لحالك بدون غرفة ولا قائد، وجرّب قد ما تبي.': 'Free practice: play solo with no room or leader, as many times as you like.',
+    '⚔️ الهدف:': '⚔️ Target:', '💡 راقب المصباح ثم اكتب كم ثانية أضاء': '💡 Watch the lamp, then type how many seconds it was on',
+    '🏆 أفضل نتيجة:': '🏆 Best:', 'اضغط لمحاولة جديدة': 'Tap to try again', '🏆 رقم قياسي جديد!': '🏆 New record!', 'متوسط آخر': 'Average of last', 'محاولات:': 'tries:',
+    'محاولة جديدة': 'Try again', 'المدة الحقيقية:': 'Real duration:', 'تقديرك': 'your guess',
     // التبديل
     'العربية': 'العربية', 'English': 'English',
   };

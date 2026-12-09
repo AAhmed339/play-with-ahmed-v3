@@ -13,11 +13,118 @@ App.routes.time = view => {
     <p class="note" data-for="feel">${U('يضيء المصباح مدة عشوائية بين 1.5 و9 ثوانٍ، وكل فريق يكتب تقديره بالثواني. الأقرب يفوز.')} من يصيب بفارق 20 ملّي ثانية أو أقل يأخذ نقطة إضافية.</p>
     <p class="note" data-for="sword">${U('أوقف المؤقت عند 10 ثوانٍ بالضبط. الأقرب يفوز بنقطة، ومن يصيب بفارق 20 ملّي ثانية أو أقل يأخذ نقطة إضافية.')}</p>
     <div class="field" data-for="sword"><label>رؤية المؤقت</label>${seg('vis', [['show', 'ظاهر طوال الوقت'], ['fade', 'يختفي بعد 3 ثوانٍ'], ['blind', 'مخفي تمامًا']])}</div>
-    <div class="row"><button class="btn primary big" data-start>ابدأ الجولة</button></div></div>`));
+    <div class="row"><button class="btn primary big" data-start>ابدأ الجولة</button><button class="btn big" data-practice>🎯 تجربة حرة</button></div></div>`));
+  $('[data-practice]', body).onclick = () => App.go('practice');
   const sync = () => $$('[data-for]', body).forEach(e => e.classList.toggle('hidden', e.dataset.for !== cfg.mode));
   $$('.seg', body).forEach(s => s.onclick = e => { const b = e.target.closest('button'); if (!b) return; cfg[s.dataset.k] = b.dataset.v; $$('button', s).forEach(x => x.classList.toggle('on', x === b)); Store.set('timecfg', cfg); sync(); });
   sync();
   $('[data-start]', body).onclick = () => cfg.mode === 'feel' ? feelRound(body) : stopRound(body, cfg);
+};
+
+/* ===== تجربة حرة: لاعب واحد، بلا غرفة ولا قائد ولا نقاط، ومحاولات بلا نهاية =====
+   الزمن من event.timeStamp للضغطتين (دقة أقل من ملّي ثانية)، وأفضل نتيجة تُحفظ على الجهاز */
+App.routes.practice = view => {
+  const { body } = gameShell(view, { title: 'تجربة تحدي الوقت', icon: ICONS.time, back: 'time' });
+  const st = Object.assign({ mode: 'fast', vis: 'show' }, Store.get('practicecfg', {}));
+  if (!['fast', 'sword', 'feel'].includes(st.mode)) st.mode = 'fast';
+  const best = Store.get('practicebest', {}); // {fast: ms, sword: |err| ms, feel: |err| ms}
+  let hist = [], cleanup = [];
+  const off = () => { cleanup.forEach(f => f()); cleanup = []; };
+  App.onLeave(off);
+  const segH = (k, opts) => `<div class="seg" data-k="${k}">${opts.map(([v, l]) => `<button data-v="${v}" class="${st[k] === v ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  const draw = () => {
+    off(); body.innerHTML = '';
+    const b = best[st.mode];
+    const top = h(`<div class="card stage" style="text-align:center">
+      <p class="note" style="margin:0">تجربة حرة: العب لحالك بدون غرفة ولا قائد، وجرّب قد ما تبي.</p>
+      <div class="row center">${segH('mode', [['fast', '⚡ من أسرع'], ['feel', '💡 خمّن الوقت'], ['sword', '⚔️ السيف']])}</div>
+      ${st.mode === 'sword' ? `<div class="row center">${segH('vis', [['show', 'ظاهر طوال الوقت'], ['fade', 'يختفي بعد 3 ثوانٍ'], ['blind', 'مخفي تمامًا']])}</div>` : ''}
+      <div class="target">${st.mode === 'fast' ? '⚡ شغّل وأوقف بأسرع ما يمكن' : st.mode === 'sword' ? '⚔️ الهدف: <b class="num">10.000</b> ثانية' : '💡 راقب المصباح ثم اكتب كم ثانية أضاء'}</div>
+      <div class="pill" style="align-self:center">🏆 أفضل نتيجة: <b class="num" data-best>${b == null ? '—' : st.mode === 'fast' ? fmtS(b) + ' ث' : '±' + Math.round(b) + ' ms'}</b></div>
+      <div data-play></div>
+      <div data-hist></div></div>`);
+    body.appendChild(top);
+    $$('.seg', top).forEach(s => s.onclick = e => { const x = e.target.closest('button'); if (!x) return; st[s.dataset.k] = x.dataset.v; Store.set('practicecfg', st); hist = []; draw(); });
+    (st.mode === 'feel' ? feelTry : padTry)($('[data-play]', top));
+    showHist();
+  };
+  const record = (ms, err) => {
+    const score = st.mode === 'fast' ? ms : Math.abs(err);
+    const isBest = best[st.mode] == null || score < best[st.mode];
+    if (isBest) { best[st.mode] = score; Store.set('practicebest', best); }
+    hist.unshift({ ms, err, isBest }); hist = hist.slice(0, 10);
+    return isBest;
+  };
+  const fmtBest = v => v == null ? '—' : st.mode === 'fast' ? fmtS(v) + ' ث' : '±' + Math.round(v) + ' ms';
+  const showHist = () => {
+    const bEl = $('[data-best]', body); if (bEl) bEl.textContent = fmtBest(best[st.mode]);
+    const el = $('[data-hist]', body); if (!el || !hist.length) return;
+    const avg = hist.reduce((a, r) => a + (st.mode === 'fast' ? r.ms : Math.abs(r.err)), 0) / hist.length;
+    el.innerHTML = `<table class="res"><tr><th>#</th><th>الزمن</th>${st.mode === 'fast' ? '' : '<th>الفارق</th>'}</tr>${hist.map((r, i) => `<tr><td>${i + 1}</td><td class="num">${fmtS(r.ms)} ث${r.isBest ? ' 🏆' : ''}</td>${st.mode === 'fast' ? '' : `<td class="num">${fmtDiff(r.err)}</td>`}</tr>`).join('')}</table>
+      <p class="note">متوسط آخر ${hist.length} محاولات: <b class="num">${st.mode === 'fast' ? fmtS(avg) + ' ث' : '±' + Math.round(avg) + ' ms'}</b></p>`;
+  };
+  // زر واحد: اضغط للبدء ← اضغط للإيقاف ← النتيجة ← اضغط لمحاولة جديدة
+  const padTry = box => {
+    const sword = st.mode === 'sword', target = sword ? 10000 : 0;
+    box.innerHTML = '';
+    const clock = h(`<div class="bigclock num">0.000</div>`), pad = h(`<button class="pad ready">اضغط للبدء</button>`), msg = h(`<div class="verdict"></div>`);
+    box.append(clock, pad, msg, h(`<p class="kbdhint">أو استخدم <kbd>مسافة</kbd></p>`));
+    let t0 = null, raf, done = false, lock = 0;
+    const tick = () => { const el = performance.now() - t0; const hide = sword && (st.vis === 'blind' || (st.vis === 'fade' && el > 3000)); clock.classList.toggle('blind', hide); clock.textContent = hide ? '?.???' : fmtS(el); raf = requestAnimationFrame(tick); };
+    const press = ts => {
+      if (performance.now() < lock) return;
+      if (done) { document.removeEventListener('keydown', kd); return padTry(box); } // محاولة جديدة
+      if (t0 === null) { t0 = ts; Sound.ready(); pad.className = 'pad run'; pad.textContent = 'اضغط للإيقاف'; raf = requestAnimationFrame(tick); return; }
+      done = true; cancelAnimationFrame(raf);
+      const ms = ts - t0, err = ms - target, isBest = record(ms, err);
+      clock.classList.remove('blind'); clock.textContent = fmtS(ms);
+      if (isBest) Sound.ok(); else Sound.go();
+      pad.className = 'pad'; pad.innerHTML = sword ? `${fmtDiff(err)}<br><small style="font-size:.6em">اضغط لمحاولة جديدة</small>` : `${fmtS(ms)} ث<br><small style="font-size:.6em">اضغط لمحاولة جديدة</small>`;
+      msg.textContent = isBest ? '🏆 رقم قياسي جديد!' : '';
+      lock = performance.now() + 600; // يمنع ضغطة عرضية تبدأ محاولة فورًا
+      showHist();
+    };
+    pad.addEventListener('pointerdown', e => { e.preventDefault(); press(e.timeStamp); });
+    const kd = e => { if ((e.code === 'Space' || e.code === 'Enter') && !e.repeat) { e.preventDefault(); press(e.timeStamp); } };
+    document.addEventListener('keydown', kd);
+    cleanup.push(() => { cancelAnimationFrame(raf); document.removeEventListener('keydown', kd); });
+  };
+  const feelTry = box => {
+    box.innerHTML = '';
+    const lamp = h(`<div class="lamp"></div>`), go = h(`<button class="pad ready">ابدأ</button>`);
+    box.append(lamp, go);
+    go.onclick = () => {
+      go.remove();
+      const dur = 1500 + rand(7501); let timers = [];
+      cleanup.push(() => timers.forEach(clearTimeout));
+      const cd = h(`<div class="bigclock num" style="font-size:64px">3</div>`); box.appendChild(cd);
+      [3, 2, 1].forEach((n, k) => timers.push(setTimeout(() => { cd.textContent = n; Sound.tick(); }, k * 800)));
+      timers.push(setTimeout(() => {
+        cd.textContent = '';
+        requestAnimationFrame(t => {
+          const on = t; lamp.classList.add('on'); Sound.ready();
+          const offF = now => { if (!lamp.isConnected) return; if (now - on >= dur) { lamp.classList.remove('on'); Sound.ready(); ask(dur); } else requestAnimationFrame(offF); };
+          requestAnimationFrame(offF);
+        });
+      }, 2400));
+      const ask = d => {
+        cd.remove();
+        const f = h(`<div class="judge"><input inputmode="decimal" placeholder="مثال 4.5"><button class="btn primary">تحقّق</button></div>`);
+        box.appendChild(f); const inp = $('input', f); inp.focus();
+        const check = () => {
+          const v = parseFloat(Ar.norm(inp.value).replace(',', '.')); if (!Number.isFinite(v)) return toast('اكتب رقمًا');
+          const err = v * 1000 - d, isBest = record(v * 1000, err);
+          f.remove();
+          box.appendChild(h(`<div class="target">المدة الحقيقية: <b class="num">${fmtS(d)}</b> ث — تقديرك <b class="num">${v.toFixed(2)}</b> (${fmtDiff(err)})${isBest ? ' 🏆' : ''}</div>`));
+          const again = h(`<div class="row center"><button class="btn primary big">محاولة جديدة</button></div>`); box.appendChild(again);
+          $('button', again).onclick = () => feelTry(box);
+          showHist();
+        };
+        $('button', f).onclick = check; inp.onkeydown = e => { if (e.key === 'Enter') check(); };
+      };
+    };
+  };
+  draw();
 };
 
 function fmtS(ms) { return (ms / 1000).toFixed(3); }
