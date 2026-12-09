@@ -124,6 +124,7 @@ $('#btnLeave').onclick =() => confirmBox(isHost() ? 'إغلاق الغرفة ع�
 
 /* مغادرة محلية كاملة: إلغاء كل المستمعين ومسح الحالة حتى لا يعيد حدثٌ متأخر رسم الغرفة */
 function exitRoom() {
+  Engine.stop();
   ss.set('room', null); unsub.forEach(f => f && f()); unsub = [];
   code = ''; meta = null; state = null; players = {}; secret = null; priv = null; lastSig = '';
   $('#roomTag').textContent = ''; $('#btnLeave').hidden = true; home();
@@ -527,11 +528,20 @@ const Engine = (() => {
   const commit = () => { S.v = (S.v || 0) + 1; state = S; return net.set(code + '/state', S); };
   const sideOf = uid => arr(S.L.sides).indexOf(partOf(uid));
 
+  let offs = [], ready = false, queue = [];
   function start() {
-    if (started) return; started = true;
-    net.on(code + '/state', v => { if (v && !S) { S = v; resume(); } });
-    net.onAdded(code + '/inbox', (k, m) => { net.remove(code + '/inbox/' + k); if (m && m.by) handle(m); });
-    net.on(code + '/buzz', v => { if (S && S.view === 'buzz') bOnBuzz(v || {}); else onBuzz(v || {}); });
+    if (started) return; started = true; ready = false; queue = [];
+    offs = [
+      // الرسائل التي تصل قبل اكتمال استعادة الحالة (بعد تحديث الصفحة) تنتظر ولا تضيع
+      net.on(code + '/state', v => { if (S) return; if (v) { S = v; resume().finally(flush); } else flush(); }),
+      net.onAdded(code + '/inbox', (k, m) => { net.remove(code + '/inbox/' + k); if (!(m && m.by)) return; if (ready) handle(m); else queue.push(m); }),
+      net.on(code + '/buzz', v => { if (S && S.view === 'buzz') bOnBuzz(v || {}); else onBuzz(v || {}); }),
+    ];
+  }
+  /** عند مغادرة الغرفة: فصل المستمعين وتصفير الحالة حتى تعمل الغرفة التالية من البداية */
+  function stop() {
+    offs.forEach(f => typeof f === 'function' && f()); offs = []; started = false; ready = false; queue = []; S = null; cur = null;
+    clearTimeout(timer); clearTimeout(buzzWait); buzzWait = null; clearTimeout(bt); clearTimeout(bEnd); bEnd = null; X.clearTimers(); X.sec = {};
   }
   /* سياق الألعاب العامة (online-games.js) */
   const T = {};
@@ -550,9 +560,13 @@ const Engine = (() => {
     leaderOn,
   };
 
+  function flush() { ready = true; queue.splice(0).forEach(m => { try { handle(m); } catch (e) { console.warn('msg', e); } }); }
   async function resume() {
     if (S.G) {
       X.sec = (await net.get(code + '/secret')) || {};
+      // القوائم الفارغة لا تُحفظ في القاعدة؛ نعيدها حتى لا تضيع الإجابات التالية
+      for (const k of ['picks', 'subs', 'votes']) if (!X.sec[k] || typeof X.sec[k] !== 'object') X.sec[k] = {};
+      if (!Object.keys(players).length) players = (await net.get(code + '/players')) || {};
       const G = S.G, g = GAMES[G.id];
       if (G.deadline && G.phase !== 'end') X.deadline(Math.max(0, G.deadline - net.now()));
       g && g.resume && g.resume(X);
@@ -793,7 +807,7 @@ const Engine = (() => {
     B.phase = 'result'; B.msg = 'لم يُجب أحد إجابة صحيحة'; B.reveal = cur ? cur.a : ''; commit();
   }
 
-  return { start, cmd, onPlayers };
+  return { start, stop, cmd, onPlayers };
 })();
 
 boot();

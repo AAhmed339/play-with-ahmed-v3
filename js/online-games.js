@@ -655,11 +655,11 @@ function lampEl(V, G) {
 /* ============ 10) خلك مختلف ============ */
 const S_ = s => s.split('،').map(x => x.trim());
 const UNIQUE = [
-  ['مدينة سعودية', 'الرياض، جدة، مكة المكرمة، المدينة المنورة، الدمام، أبها، تبوك، الطائف، حائل، بريدة، جازان، نجران، الخبر، الأحساء'],
-  ['دولة عربية', 'مصر، السعودية، الإمارات، الكويت، قطر، البحرين، عُمان، الأردن، المغرب، تونس، الجزائر، العراق، لبنان، اليمن'],
+  ['مدينة سعودية', 'الرياض، جدة، مكة المكرمة، المدينة المنورة، الدمام، أبها، تبوك، الطائف، حائل، بريدة، جازان، نجران، الخبر، الأحساء، الظهران، القطيف، الجبيل، ينبع، خميس مشيط، الباحة، عرعر، سكاكا، الخرج، عنيزة، الرس، المجمعة، الزلفي، رابغ، القنفذة، بيشة، حفر الباطن، العلا، أملج، الوجه، القريات، شرورة'],
+  ['دولة عربية', 'مصر، السعودية، الإمارات، الكويت، قطر، البحرين، عُمان، الأردن، المغرب، تونس، الجزائر، العراق، لبنان، اليمن، سوريا، فلسطين، ليبيا، السودان، موريتانيا، الصومال، جيبوتي، جزر القمر'],
   ['مدينة عالمية', 'باريس، لندن، نيويورك، دبي، طوكيو، إسطنبول، القاهرة، روما، مدريد، بانكوك، كوالالمبور، موسكو'],
-  ['فاكهة', 'تفاح، موز، برتقال، عنب، مانجو، فراولة، رمان، بطيخ، أناناس، كيوي، خوخ، تين'],
-  ['خضار', 'طماطم، خيار، جزر، بطاطس، بصل، كوسة، باذنجان، فلفل، خس، بامية، ملفوف، بروكلي'],
+  ['فاكهة', 'تفاح، موز، برتقال، عنب، مانجو، فراولة، رمان، بطيخ، أناناس، كيوي، خوخ، تين، مشمش، كمثرى، جوافة، توت، كرز، شمام، ليمون، يوسفي، أفوكادو، تمر، جريب فروت'],
+  ['خضار', 'طماطم، خيار، جزر، بطاطس، بصل، كوسة، باذنجان، فلفل، خس، بامية، ملفوف، بروكلي، ثوم، فجل، شمندر، سبانخ، قرنبيط، ذرة، بازلاء، فاصوليا، ملوخية، كرفس، بقدونس، نعناع'],
   ['حيوان يعيش في الصحراء', 'جمل، ضب، ذئب، ثعلب، غزال، عقرب، أفعى، قنفذ، يربوع، صقر، حبارى، ورل'],
   ['حيوان في المزرعة', 'بقرة، خروف، ماعز، دجاجة، حصان، حمار، بطة، أرنب، ديك رومي، حمامة، قطة، كلب'],
   ['طير', 'صقر، حمامة، عصفور، نسر، بومة، غراب، ببغاء، نعامة، بطريق، طاووس، هدهد، بلبل'],
@@ -670,19 +670,19 @@ const UNIQUE = [
   ['نوع تمر', 'سكري، خلاص، عجوة، مجدول، صقعي، برحي، رزيز، خضري، صفاوي، روثانة، نبتة علي، شيشي'],
   ['مطعم وجبات سريعة', 'ماكدونالدز، البيك، كنتاكي، هرفي، برجر كنج، كودو، صب واي، بيتزا هت، دومينوز، شاورمر، ماما نورة، الطازج'],
   ['بهار', 'كمون، كركم، فلفل أسود، هيل، قرفة، زنجبيل، قرنفل، زعفران، كزبرة، بابريكا، ملح، لومي'],
-  ['لون', 'أحمر، أزرق، أخضر، أصفر، أسود، أبيض، بنفسجي، برتقالي، وردي، رمادي، بني، ذهبي'],
+  ['لون', 'أحمر، أزرق، أخضر، أصفر، أسود، أبيض، بنفسجي، برتقالي، وردي، رمادي، بني، ذهبي، فضي، كحلي، سماوي، تركوازي، زيتي، عنابي، بيج، فوشي، ليلكي، خمري'],
   ['شيء لونه أخضر', 'عشب، خيار، ضفدع، ورق الشجر، تفاح أخضر، بقدونس، زيتون، فلفل أخضر، علم السعودية، كيوي، بازلاء، صبار'],
   ['شيء لونه أصفر', 'موز، ليمون، شمس، ذرة، صفار البيض، جبن، عباد الشمس، كناري، أناناس، كركم، عسل، مانجو'],
   ['مهنة', 'طبيب، مهندس، معلم، طيار، شرطي، محامي، نجار، طباخ، ممرض، مزارع، صيدلي، رسام'],
   ['رياضة', 'كرة القدم، كرة السلة، الكرة الطائرة، التنس، السباحة، الجري، الملاكمة، الكاراتيه، الغولف، ركوب الخيل، البولينغ، تنس الطاولة'],
-  ['نادٍ سعودي', 'الهلال، النصر، الاتحاد، الأهلي، الشباب، الاتفاق، التعاون، الفتح، الرائد، الفيحاء، الخليج، ضمك'],
+  ['نادٍ سعودي', 'الهلال، النصر، الاتحاد، الأهلي، الشباب، الاتفاق، التعاون، الفتح، الرائد، الفيحاء، الخليج، ضمك، القادسية، الوحدة، الحزم، الرياض، العروبة، الأخدود، الطائي، الفيصلي، الباطن، النهضة'],
   ['نادٍ عالمي', 'ريال مدريد، برشلونة، مانشستر يونايتد، ليفربول، بايرن ميونخ، يوفنتوس، ميلان، باريس سان جيرمان، تشيلسي، أرسنال، مانشستر سيتي، إنتر ميلان'],
   ['لاعب كرة قدم مشهور', 'ميسي، رونالدو، نيمار، مبابي، محمد صلاح، بنزيما، هالاند، مودريتش، زيدان، رونالدينيو، سالم الدوسري، ماجد عبدالله'],
   ['ماركة سيارات', 'تويوتا، هيونداي، نيسان، فورد، شفروليه، مرسيدس، بي إم دبليو، لكزس، كيا، هوندا، جي إم سي، بورشه'],
   ['وسيلة نقل', 'سيارة، طائرة، قطار، باص، سفينة، دراجة، دباب، مترو، تاكسي، هليكوبتر، قارب، جمل'],
   ['شيء له عجلات', 'سيارة، دراجة، عربة تسوق، كرسي متحرك، قطار، شنطة سفر، طائرة، عربة أطفال، باص، سكوتر، لوح تزلج، كرسي مكتب'],
-  ['اسم ولد', 'محمد، أحمد، عبدالله، خالد، فهد، سعود، فيصل، عمر، سلطان، ناصر، تركي، يوسف'],
-  ['اسم بنت', 'نورة، سارة، فاطمة، مريم، ريم، لمى، هيا، العنود، جود، شهد، دانة، رهف'],
+  ['اسم ولد', 'محمد، أحمد، عبدالله، خالد، فهد، سعود، فيصل، عمر، سلطان، ناصر، تركي، يوسف، علي، إبراهيم، عبدالرحمن، عبدالعزيز، بندر، نواف، ماجد، سعد، حمد، مشعل، بدر، ياسر، طلال، زياد، راكان، مساعد'],
+  ['اسم بنت', 'نورة، سارة، فاطمة، مريم، ريم، لمى، هيا، العنود، جود، شهد، دانة، رهف، عائشة، خديجة، أمل، هند، غادة، لطيفة، منيرة، الجوهرة، شوق، روان، لين، رغد، ريما، وعد، أسماء، حصة'],
   ['شيء في المطبخ', 'ملعقة، سكين، قدر، ثلاجة، فرن، صحن، كوب، مقلاة، خلاط، شوكة، غلاية، ميكروويف'],
   ['شيء في غرفة النوم', 'سرير، مخدة، بطانية، دولاب، مرآة، مكيف، سجادة، أباجورة، ستارة، منبه، شماعة، تسريحة'],
   ['شيء في المدرسة', 'سبورة، كتاب، قلم، دفتر، مسطرة، ممحاة، شنطة، طاولة، جرس، مقلمة، طباشير، فصل'],
@@ -701,63 +701,87 @@ const UNIQUE = [
 ].map(([c, i]) => ({ c, i: S_(i) }));
 const unique = {
   id: 'unique', name: 'خلك مختلف', short: 'فكّر مثل ما تبي، بس لا تفكّر مثل غيرك!', min: 2,
-  rules: 'كل جولة فئة وخيارات، والكل يختار سرًا من جواله ثم تنكشف الاختيارات معًا. من ينفرد باختياره يأخذ نقطة، ومن يتطابق اختياره مع غيره لا يأخذ شيئًا، ولا شيء لمن لا يختار قبل انتهاء الوقت. الخيارات تقل كل جولة حتى تبقى ثلاثة في الأخيرة.',
-  fields: () => [Fd.rounds(7, [3, 5, 7], 'عدد الجولات'), Fd.secs(15, [10, 15, 20, 30])],
+  rules: 'كل جولة فئة، مثل «مدينة سعودية». كل مشارك يكتب إجابة صحيحة من جواله سرًا، ثم تنكشف الإجابات معًا. الإجابة الصحيحة التي لم يكتبها غيرك نقطة، والمكررة أو الخاطئة أو المتأخرة لا شيء. التحكيم آلي ويتسامح مع طرق الكتابة («أبها» و«ابها»). الإجابة غير الموجودة في القائمة تُقبل، ولشاشة العرض أو القائد رفضها قبل الاعتماد.',
+  fields: () => [Fd.rounds(7, [3, 5, 7, 10], 'عدد الجولات'), Fd.secs(15, [10, 15, 20, 30])],
   start(X, cfg) { begin(X, 'unique', cfg); this.next(X); },
   next(X) {
     const G = X.S.G, cfg = G.cfg; if (G.n >= cfg.rounds) return finishGame(X);
-    const n = G.n + 1, k = cfg.rounds + 3 - n, x = drawFrom(X, 'unique', UNIQUE); // 7 جولات: 9 خيارات ثم 8 … حتى 3
-    Object.assign(G, { n, qid: qid(), q: x.c, o: shuffle(x.i.slice()).slice(0, k), phase: 'q', done: {}, res: null });
-    X.sec = { picks: {} }; X.saveSec(); X.deadline(cfg.secs * 1000); X.commit();
+    const x = drawFrom(X, 'unique', UNIQUE);
+    Object.assign(G, { n: G.n + 1, qid: qid(), q: x.c, phase: 'q', done: {}, list: null, res: null });
+    X.sec = { items: x.i, subs: {} }; X.saveSec(); X.deadline(cfg.secs * 1000); X.commit();
   },
   msg(X, m) {
     const G = X.S.G; if (m.type !== 'answer' || G.phase !== 'q' || m.qid !== G.qid) return;
-    const part = X.partOf(m.by); if (!part || X.sec.picks[part] || !(m.k >= 0 && m.k < arr(G.o).length)) return;
-    X.sec.picks[part] = { k: m.k, uid: m.by }; G.done = G.done || {}; G.done[part] = X.nameOf(m.by); X.saveSec(); X.commit();
-    if (X.parts().every(p => X.sec.picks[p])) X.timer('all', 400, () => this.reveal(X));
+    const part = X.partOf(m.by), text = String(m.text || '').trim().slice(0, 40); if (!part || !text || X.sec.subs[part]) return;
+    X.sec.subs[part] = { text, uid: m.by, t: X.now() }; G.done = G.done || {}; G.done[part] = X.nameOf(m.by); X.saveSec(); X.commit();
+    if (X.parts().every(p => X.sec.subs[p])) X.timer('all', 400, () => this.close(X));
   },
-  onDeadline(X) { this.reveal(X); },
-  reveal(X) {
+  onDeadline(X) { this.close(X); },
+  close(X) { // توحيد طرق الكتابة: ما في القائمة يُردّ إلى صيغته فيها، وغيره يُقارن ببعضه
     const G = X.S.G; if (G.phase !== 'q') return; X.clearTimers();
-    const picks = X.sec.picks || {}, cnt = {}, res = { picks: {}, won: [] };
-    Object.values(picks).forEach(p => { cnt[p.k] = (cnt[p.k] || 0) + 1; });
-    for (const [part, p] of Object.entries(picks)) { const ok = cnt[p.k] === 1; res.picks[part] = { k: p.k, name: X.nameOf(p.uid), ok }; if (ok) { res.won.push(part); X.award(part, 1); } }
-    G.res = res; G.phase = 'rev'; G.deadline = 0; res.won.length ? Sound.ok() : Sound.bad(); X.commit();
+    const items = arr(X.sec.items), unk = [];
+    G.list = Object.entries(X.sec.subs || {}).sort((a, b) => a[1].t - b[1].t).map(([part, s]) => {
+      const r = Ar.match(s.text, items[0], items.slice(1));
+      let key, known = r.ok;
+      if (known) key = 'k:' + r.target;
+      else { const u = unk.find(u => Ar.match(s.text, u.text).ok); key = u ? u.key : 'u:' + unk.length; if (!u) unk.push({ text: s.text, key }); }
+      return { part, name: X.nameOf(s.uid), text: s.text, known, ok: true, key, std: known ? r.target : '' };
+    });
+    G.deadline = 0;
+    if (G.list.length && (X.leaderOn() || G.list.some(s => !s.known))) { G.phase = 'judge'; return X.commit(); }
+    this.final(X);
   },
-  cmd(X, t) { if (t === 'reveal') this.reveal(X); if (t === 'next' && X.S.G.phase === 'rev') this.next(X); },
+  final(X) {
+    const G = X.S.G, list = arr(G.list), cnt = {};
+    list.forEach(s => { if (s.ok) cnt[s.key] = (cnt[s.key] || 0) + 1; });
+    const won = [];
+    list.forEach(s => { s.st = !s.ok ? 'bad' : cnt[s.key] > 1 ? 'dup' : 'win'; if (s.st === 'win') { won.push(s.part); X.award(s.part, 1); } });
+    list.sort((a, b) => a.key < b.key ? -1 : a.key > b.key ? 1 : 0); // المتطابقة متجاورة
+    G.list = list; G.res = { won }; G.phase = 'rev'; won.length ? Sound.ok() : Sound.bad(); X.commit();
+  },
+  cmd(X, t, d) {
+    const G = X.S.G;
+    if (t === 'reveal' && G.phase === 'q') this.close(X);
+    if (t === 'mark' && G.phase === 'judge') { const s = arr(G.list).find(x => x.part === d.part); if (s) { s.ok = !!d.ok; G.list = arr(G.list); X.commit(); } }
+    if (t === 'confirm' && G.phase === 'judge') this.final(X);
+    if (t === 'next' && G.phase === 'rev') this.next(X);
+  },
   screen(V) {
-    const G = V.G, o = arr(G.o), w = h(`<div class="stage gstage"></div>`), last = G.n >= G.cfg.rounds;
-    w.appendChild(head(V, pill(`الجولة <b class="num">${G.n}</b> من <b class="num">${G.cfg.rounds}</b>`) + pill(last ? 'الأخيرة: اختر من ثلاثة' : `<b class="num">${o.length}</b> خيارات`)));
-    w.appendChild(h(`<div class="card qbox"><span class="meta">اختر واحدًا، ولا تتفق مع أحد!</span>${esc(G.q)}</div>`));
-    const R = G.res;
-    if (!V.control && V.myPart && G.phase === 'q') return w; // الخيارات أزرار في جوال اللاعب
-    const lead = !R && V.secret && V.secret.picks ? V.secret.picks : null; // جهاز القائد فقط: الاختيارات قبل الكشف
-    const src = R ? R.picks : lead || {};
-    w.appendChild(h(`<div class="options">${o.map((x, k) => {
-      const who = Object.entries(src || {}).filter(([, p]) => p.k === k).map(([part]) => pc(V, part));
-      const cls = R && who.length ? (who.length === 1 ? 'right' : 'wrong') : '';
-      return `<div class="opt ${cls}"><span class="k num">${k + 1}</span>${esc(x)}${who.length ? `<small class="who">${who.join('، ')}${R ? (who.length === 1 ? ' — منفرد +1' : ' — مكرر') : ''}</small>` : ''}</div>`; }).join('')}</div>`));
-    if (lead) w.appendChild(h(`<div class="secret"><small>للقائد فقط: الاختيارات قبل الكشف</small></div>`));
-    if (G.phase === 'q') w.appendChild(doneChips(V, G.done, 'اختار'));
-    if (R) {
-      const won = arr(R.won), miss = V.parts().filter(p => !(R.picks || {})[p.id]);
-      w.appendChild(h(`<div class="verdict ${won.length ? 'ok' : 'bad'}">${won.length ? `🎯 انفرد باختياره: ${won.map(p => pc(V, p)).join('، ')} (+1)` : 'لم ينفرد أحد هذه الجولة'}</div>`));
-      if (miss.length) w.appendChild(h(`<p class="note" style="text-align:center">لم يختر في الوقت: ${miss.map(p => pc(V, p.id)).join('، ')}</p>`));
+    const G = V.G, w = h(`<div class="stage gstage"></div>`);
+    w.appendChild(head(V, pill(`الجولة <b class="num">${G.n}</b> من <b class="num">${G.cfg.rounds}</b>`)));
+    w.appendChild(h(`<div class="card qbox"><span class="meta">اكتب إجابة صحيحة لا يكتبها غيرك!</span>${esc(G.q)}</div>`));
+    if (G.phase === 'q') { w.appendChild(doneChips(V, G.done, 'كتب')); return w; }
+    const list = arr(G.list), judge = G.phase === 'judge', edit = judge && V.control;
+    if (!list.length) { w.appendChild(h(`<p class="note" style="text-align:center">لم يكتب أحد إجابة</p>`)); }
+    else {
+      const tag = s => judge ? (s.ok ? (s.known ? '' : '<small>(ليست في القائمة)</small>') : '<small>مرفوضة</small>')
+        : s.st === 'win' ? '<b style="color:var(--ok)">✓ منفرد +1</b>' : s.st === 'dup' ? '<b style="color:var(--bad)">✗ مكررة</b>' : '<b style="color:var(--bad)">✗ غير صحيحة</b>';
+      const lw = h(`<div class="blist">${list.map(s => { const p = V.partById(s.part); return `<div class="brow ${(judge ? s.ok : s.st === 'win') ? '' : 'foul'}" style="--c:${p.color}" data-part="${esc(s.part)}" ${edit ? 'role="button" tabindex="0"' : ''}>
+        <b>${esc(V.teams ? p.name : s.name)}</b>${V.teams ? `<small>${esc(s.name)}</small>` : ''}<span class="spacer"></span><span>«${esc(s.text)}»</span>${s.std && Ar.core(s.std) !== Ar.core(s.text) ? `<small>= ${esc(s.std)}</small>` : ''}${tag(s)}</div>`; }).join('')}</div>`);
+      if (edit) $$('[data-part]', lw).forEach(r => r.onclick = () => { const s = list.find(x => x.part === r.dataset.part); V.act('mark', { part: s.part, ok: !s.ok }); });
+      w.appendChild(lw);
+    }
+    if (judge) w.appendChild(h(`<p class="note" style="text-align:center">${edit ? 'اضغط على أي إجابة خاطئة لرفضها، ثم «اعتمد»' : 'بانتظار اعتماد الإجابات…'}</p>`));
+    const miss = V.parts().filter(p => !list.some(s => s.part === p.id));
+    if (G.phase === 'rev') { // قائمة فارغة تُحذف عند الحفظ، فلا نعتمد على وجود G.res
+      const won = arr((G.res || {}).won);
+      w.appendChild(h(`<div class="verdict ${won.length ? 'ok' : 'bad'}">${won.length ? `🎯 انفرد بإجابته: ${won.map(p => pc(V, p)).join('، ')} (+1)` : 'لم ينفرد أحد هذه الجولة'}</div>`));
+      if (miss.length) w.appendChild(h(`<p class="note" style="text-align:center">لم يكتب في الوقت: ${miss.map(p => pc(V, p.id)).join('، ')}</p>`));
     }
     return w;
   },
   mine(V) {
     const G = V.G, w = h(`<div class="mine"></div>`); if (G.phase !== 'q' || !V.myPart) return w;
-    const o = arr(G.o), done = (G.done || {})[V.myPart], my = mem[G.qid];
-    if (my != null) { w.appendChild(waitNote(`اخترت: <b>${esc(o[my])}</b> — بانتظار الكشف`)); return w; }
-    if (done) { w.appendChild(waitNote(`اختار زميلك <b>${esc(done)}</b> عن الفريق`)); return w; }
-    w.appendChild(waitNote(`<b>${esc(G.q)}</b>: اختر ما تظن أن غيرك لن يختاره${V.teams ? ' (أول اختيار من فريقك يُعتمد)' : ''}`));
-    const box = h(`<div class="options mineopts">${o.map((x, k) => `<button class="opt" data-k="${k}"><span class="k num">${k + 1}</span>${esc(x)}</button>`).join('')}</div>`);
-    $$('button', box).forEach(b => b.onclick = () => { mem[G.qid] = +b.dataset.k; V.send('answer', { k: +b.dataset.k, qid: G.qid }); Sound.tick(); V.redraw(); });
-    w.appendChild(box); return w;
+    const done = (G.done || {})[V.myPart];
+    if (done || mem[G.qid]) { w.appendChild(waitNote(mem[G.qid] ? `كتبت: «${esc(mem[G.qid])}» — بانتظار الكشف` : `كتب زميلك <b>${esc(done)}</b> عن الفريق`)); return w; }
+    w.appendChild(waitNote(`<b>${esc(G.q)}</b>: اكتب شيئًا لا يخطر على بال غيرك`));
+    w.appendChild(inputBox(V, 'uq', 'إجابتك', t => { mem[G.qid] = t; V.send('answer', { text: t, qid: G.qid }); V.redraw(); }));
+    w.appendChild(h(`<p class="note" style="text-align:center;margin:0">إجابة واحدة فقط${V.teams ? '، وأول إجابة من فريقك تُعتمد' : ''}</p>`));
+    return w;
   },
-  ctrl(V) { const p = V.G.phase; return p === 'q' ? [['اكشف الآن', '', 'reveal']] : p === 'rev' ? [[V.G.n >= V.G.cfg.rounds ? 'النتيجة' : 'الجولة التالية ←', 'primary big', 'next']] : []; },
+  ctrl(V) { const p = V.G.phase; return p === 'q' ? [['أغلق الاستقبال', '', 'reveal']] : p === 'judge' ? [['اعتمد ✔', 'primary big', 'confirm']] : p === 'rev' ? [[V.G.n >= V.G.cfg.rounds ? 'النتيجة' : 'الجولة التالية ←', 'primary big', 'next']] : []; },
 };
+
 
 /* ============ السجل ============ */
 export const GAMES = {
