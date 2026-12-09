@@ -243,6 +243,11 @@
     '🏆 أفضل نتيجة:': '🏆 Best:', 'اضغط لمحاولة جديدة': 'Tap to try again', '🏆 رقم قياسي جديد!': '🏆 New record!', 'متوسط آخر': 'Average of last', 'محاولات:': 'tries:',
     'محاولة جديدة': 'Try again', 'المدة الحقيقية:': 'Real duration:', 'تقديرك': 'your guess',
     '🎯 تجربة': '🎯 Practice', 'تجربة حرة: العب لحالك بدون غرفة ولا قائد ولا نقاط، وجرّب الأنواع الثلاثة قد ما تبي.': 'Free practice: play solo — no room, no leader, no points — and try all three modes as much as you like.',
+    'ما بدأت اللعبة': "The game didn't start", 'تمام': 'OK',
+    'ما دخل أي لاعب بعد. افتحوا الرابط من الجوالات واكتبوا الرمز، أو اضغط «🎮 ألعب من هذا الجهاز» في قائمة الحاضرين.': 'No players have joined yet. Open the link on phones and enter the code, or tap “🎮 Play on this device” in the players list.',
+    'لعبة الحروف مباراة بين فريقين: نحتاج لاعبًا واحدًا على الأقل في كل فريق.': 'Letter Hive is a match between two teams: we need at least one player in each team.',
+    'لعبة الحروف مباراة: نحتاج لاعبَين على الأقل.': 'Letter Hive is a match: we need at least two players.',
+    'هذه اللعبة تحتاج لاعبَين على الأقل، والداخل الآن لاعب واحد.': 'This game needs at least two players; only one has joined.',
     // التبديل
     'العربية': 'العربية', 'English': 'English',
   };

@@ -263,9 +263,12 @@ function lobbyGames() {
   $('[data-start]', w).onclick = () => {
     // نعدّ اللاعبين الداخلين فعلًا (الفرق الفارغة لا تُحسب)، حتى لا تبدأ لعبة لا يستطيع أحد اللعب فيها
     const inPlay = Object.keys(players).filter(u => partOf(u) && players[u].on !== false);
-    const need = g.min || 1, have = g.min === 3 ? inPlay.length : new Set(inPlay.map(partOf)).size;
-    if (!inPlay.length) return toast('ما دخل أي لاعب بعد: افتحوا الرابط من الجوالات واكتبوا الرمز، أو اضغط «ألعب من هذا الجهاز»', 6000);
-    if (have < need) return toast(g.min === 3 ? 'نحتاج 3 لاعبين على الأقل' : need === 2 ? (state.mode === 'teams' ? 'نحتاج لاعبين في فريقين مختلفين على الأقل' : 'نحتاج لاعبَين على الأقل') : 'لا يوجد لاعبون بعد', 5000);
+    // لعبة الحروف وحدها تحتاج طرفين فعليين (مباراة)، وبقية الألعاب يكفيها عدد اللاعبين ولو كانوا في فريق واحد
+    const need = g.min || 1, sides = new Set(inPlay.map(partOf)).size;
+    const block = msg => { const c = openModal(`<div class="stage" style="text-align:center"><h2 style="margin:0">ما بدأت اللعبة</h2><p style="font-size:18px">${msg}</p><div class="row center"><button class="btn primary big" data-okb>تمام</button></div></div>`); $('[data-okb]', c).onclick = closeModal; };
+    if (!inPlay.length) return block('ما دخل أي لاعب بعد. افتحوا الرابط من الجوالات واكتبوا الرمز، أو اضغط «🎮 ألعب من هذا الجهاز» في قائمة الحاضرين.');
+    if (sel === 'letters' && sides < 2) return block(state.mode === 'teams' ? 'لعبة الحروف مباراة بين فريقين: نحتاج لاعبًا واحدًا على الأقل في كل فريق.' : 'لعبة الحروف مباراة: نحتاج لاعبَين على الأقل.');
+    if (inPlay.length < need) return block(need === 3 ? `هذه اللعبة تحتاج 3 لاعبين على الأقل، والداخلين الآن ${inPlay.length}.` : `هذه اللعبة تحتاج لاعبَين على الأقل، والداخل الآن لاعب واحد.`);
     if (sel === 'bomb' && cfg.min >= cfg.max) return toast('أقل مدة يجب أن تكون أصغر من أطول مدة');
     if (BUILTIN[sel]) BUILTIN[sel].start({ ...cfg }); else Engine.cmd(me(), 'startGame', { id: sel, cfg: { ...cfg } });
   };
@@ -573,7 +576,8 @@ const Engine = (() => {
     commit: () => commit(), now: () => net.now(),
     saveSec: () => net.set(code + '/secret', X.sec),
     priv: (uid, v) => net.set(`${code}/priv/${uid}`, v), clearPriv: () => net.remove(code + '/priv'),
-    parts: () => parts().map(p => p.id), partOf, players: () => players, nameOf: u => (players[u] || {}).name || '?',
+    // الأطراف التي فيها لاعبون فعلًا: فريق فارغ لا يأخذ دورًا ولا يُنتظر جوابه
+    parts: () => { const all = parts().map(p => p.id), used = new Set(Object.keys(players).map(partOf).filter(Boolean)); const live = all.filter(id => used.has(id)); return live.length ? live : all; }, partOf, players: () => players, nameOf: u => (players[u] || {}).name || '?',
     members: part => Object.entries(players).filter(([u]) => partOf(u) === part).sort((a, b) => (a[1].at || 0) - (b[1].at || 0)).map(([u]) => u),
     eligible: () => Object.entries(players).filter(([u, p]) => partOf(u) && p.on !== false).map(([u]) => u),
     award(p, n) { if (!p) return; S.scores = S.scores || {}; S.scores[p] = (S.scores[p] || 0) + n; if (S.G) { S.G.gain = S.G.gain || {}; S.G.gain[p] = (S.G.gain[p] || 0) + n; } },
@@ -647,7 +651,7 @@ const Engine = (() => {
     return out;
   }
   function startLetters(cfg) {
-    const ids = shuffle(parts().map(p => p.id));
+    const ids = shuffle(X.parts()); // الفرق الفارغة لا تدخل الدوري
     S.view = 'letters';
     S.L = { N: cfg.N || 5, secs: cfg.secs || 15, league: roundRobin(ids), cur: 0, used: [] };
     newBoard();
