@@ -70,6 +70,9 @@
     bomb: sv(`<circle cx="28" cy="38" r="17" fill="${N}"/><rect x="33" y="18" width="10" height="8" rx="2" fill="#2b3e63" transform="rotate(35 38 22)"/>
       <path d="M41 17 q6 -8 12 -4" stroke="#9b6a2b" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="54" cy="12" r="5" fill="${Y}"/><circle cx="54" cy="12" r="2.5" fill="${R}"/>
       <path d="M20 30 a10 10 0 0 1 8 -5" stroke="#5b6f96" stroke-width="3" fill="none" stroke-linecap="round"/>`, '#ffeef0'),
+    // خارج السرب: نقاط متشابهة وواحدة مختلفة
+    unique: sv(`${[[16, 18], [30, 18], [16, 32], [30, 32], [16, 46], [30, 46]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="6" fill="${B}"/>`).join('')}
+      <circle cx="47" cy="32" r="10" fill="${Y}" stroke="${N}" stroke-width="3"/><path d="M43 32 l3 3 l6 -6" stroke="${N}" stroke-width="3" fill="none" stroke-linecap="round"/>`, '#eef4ff'),
   };
   window.ICON_BOOM = `<svg class="gi" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M32 4 l6 14 l14 -8 l-4 15 l14 4 l-13 8 l9 12 l-15 -2 l-2 15 l-9 -12 l-9 12 l-2 -15 l-15 2 l9 -12 l-13 -8 l14 -4 l-4 -15 l14 8z" fill="#f5a623"/><circle cx="32" cy="33" r="11" fill="#ffc24d"/><circle cx="32" cy="33" r="5" fill="#fff4cc"/></svg>`;
 })();
