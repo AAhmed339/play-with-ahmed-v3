@@ -289,7 +289,7 @@ function cluesGame(def) {
       const G = X.S.G;
       if (t === 'more' && G.phase === 'q') this.more(X);
       if (t === 'reveal' && G.phase === 'q') this.reveal(X, '');
-      if (t === 'give' && G.phase === 'q' && d.part) this.reveal(X, d.part, 'بحكم القائد');
+      if (t === 'give' && G.phase === 'q' && d.part) this.reveal(X, d.part, X.leaderOn() ? 'بحكم القائد' : 'بحكم شاشة العرض');
       if (t === 'next' && G.phase === 'rev') this.next(X);
     },
     screen(V) {
@@ -298,7 +298,7 @@ function cluesGame(def) {
       w.appendChild(h(`<div class="card qbox" style="padding:14px">${esc(G.q)}</div>`));
       w.appendChild(h(`<div class="clues">${Array.from({ length: G.cn }, (_, k) => `<div class="clue ${k < shown ? '' : 'locked'}">${k + 1}. ${k < shown ? esc(arr(G.clues)[k]) : '؟'}</div>`).join('')}</div>`));
       const tr = arr(G.tries); if (tr.length) w.appendChild(h(`<div class="donechips">${tr.map(t => `<span class="dchip ${t.ok ? 'on' : 'no'}">${esc(t.n)}: «${esc(t.t)}» ${t.ok ? '✔' : '✘'}</span>`).join('')}</div>`));
-      if (G.res) w.appendChild(h(`<div class="answer">${esc(G.res.a)}</div>`)), G.res.part && w.appendChild(h(`<div class="verdict ok">${pc(V, G.res.part)} ${G.res.name ? '— ' + esc(G.res.name) : ''} (+${G.res.val})</div>`));
+      if (G.res) w.appendChild(h(`<div class="answer">${esc(G.res.a)}</div>`)), G.res.part && w.appendChild(h(`<div class="verdict ok">${pc(V, G.res.part)} ${G.res.name && (V.teams || G.res.name !== V.nameOf(G.res.part)) ? '— ' + esc(G.res.name) : ''} (+${G.res.val})</div>`));
       if (V.control && V.secret && V.secret.a && G.phase === 'q') w.appendChild(h(`<div class="secret">الإجابة: <b>${esc(V.secret.a)}</b></div>`));
       return w;
     },
@@ -485,7 +485,7 @@ const charades = {
   screen(V) {
     const G = V.G, w = h(`<div class="stage gstage" style="text-align:center"></div>`);
     w.appendChild(head(V, pill(`الدور ${G.n} من ${arr(G.order).length}`)));
-    w.appendChild(h(`<div class="phase"><span>${pc(V, G.part)} — الممثل: <b>${esc(V.nameOf(G.actor))}</b></span></div>`));
+    w.appendChild(h(`<div class="phase"><span>${V.teams ? `${pc(V, G.part)} — ` : ''}الممثل: <b>${esc(V.nameOf(G.actor))}</b></span></div>`));
     if (G.phase === 'intro') w.appendChild(h(`<p class="lead">${V.teams ? 'زملاؤه يخمّنون بصوت عالٍ.' : 'البقية يخمّنون بصوت عالٍ.'} يبدأ الدور عندما يضغط الممثل «ابدأ» في جواله.</p>`));
     if (G.phase !== 'intro') w.appendChild(h(`<div class="bigcount"><span class="num">${G.cnt}</span><small>صحيحة · ${G.skip} تخطٍّ</small></div>`));
     if (G.phase === 'play' && V.secret && V.secret.word) w.appendChild(h(`<div class="secret">للقائد فقط — الكلمة: <b>${esc(V.secret.word)}</b></div>`));
@@ -494,7 +494,7 @@ const charades = {
   },
   mine(V) {
     const G = V.G, w = h(`<div class="mine"></div>`);
-    if (V.me !== G.actor) { if (G.phase === 'play') w.appendChild(waitNote(V.myPart === G.part ? 'خمّنوا بصوت عالٍ! 🗣' : `الممثل الآن: ${esc(V.nameOf(G.actor))}`)); return w; }
+    if (V.me !== G.actor) { if (G.phase === 'play') w.appendChild(waitNote(V.teams ? (V.myPart === G.part ? 'خمّنوا بصوت عالٍ! 🗣' : `الممثل الآن: ${esc(V.nameOf(G.actor))}`) : `خمّن بصوت عالٍ! 🗣 الممثل: ${esc(V.nameOf(G.actor))}`)); return w; }
     if (G.phase === 'intro') { const b = h(`<button class="bigbuzz go">ابدأ</button>`); b.onclick = () => V.send('cstart'); w.appendChild(waitNote('أنت الممثل! الكلمة ستظهر هنا فقط')); w.appendChild(b); }
     if (G.phase === 'play' && V.priv && V.priv.qid === G.qid) {
       w.appendChild(h(`<div class="card qbox charword">${esc(V.priv.word)}</div>`));
