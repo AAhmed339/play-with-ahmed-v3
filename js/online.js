@@ -293,7 +293,10 @@ function lobbyGames() {
     const block = msg => { const c = openModal(`<div class="stage" style="text-align:center"><h2 style="margin:0">ما بدأت اللعبة</h2><p style="font-size:18px">${msg}</p><div class="row center"><button class="btn primary big" data-okb>تمام</button></div></div>`); $('[data-okb]', c).onclick = closeModal; };
     if (!inPlay.length) return block('ما دخل أي لاعب بعد. افتحوا الرابط من الجوالات واكتبوا الرمز، أو اضغط «🎮 ألعب من هذا الجهاز» في قائمة الحاضرين.');
     if (sel === 'letters' && sides < 2) return block(state.mode === 'teams' ? 'لعبة الحروف مباراة بين فريقين: نحتاج لاعبًا واحدًا على الأقل في كل فريق.' : 'لعبة الحروف مباراة: نحتاج لاعبَين على الأقل.');
-    if (inPlay.length < need) return block(need === 3 ? `هذه اللعبة تحتاج 3 لاعبين على الأقل، والداخلين الآن ${inPlay.length}.` : `هذه اللعبة تحتاج لاعبَين على الأقل، والداخل الآن لاعب واحد.`);
+    if (inPlay.length < need) return block(`هذه اللعبة تحتاج ${need} لاعبين على الأقل، والداخلين الآن ${inPlay.length}.`);
+    if (sel === 'mafia' && state.mode !== 'players') return block('المافيا أدوار فردية وليست فرقًا؛ أنشئ غرفة بطريقة «أفراد».');
+    if (sel === 'mafia' && (inPlay.length < 5 || inPlay.length > 20)) return block('المافيا تحتاج 5–20 لاعبًا، القائد خارج العدد.');
+    if (sel === 'guess' && sides !== 2) return block('وش صورتي؟ تحتاج طرفين فقط: لاعبين أو فريقين.');
     if (sel === 'bomb' && cfg.min >= cfg.max) return toast('أقل مدة يجب أن تكون أصغر من أطول مدة');
     if (BUILTIN[sel]) BUILTIN[sel].start({ ...cfg }); else Engine.cmd(me(), 'startGame', { id: sel, cfg: { ...cfg } });
   };
