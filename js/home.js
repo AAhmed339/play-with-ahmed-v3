@@ -9,7 +9,7 @@ App.routes.home = view => {
       <div class="row"><button class="btn primary" data-go="teams">⚙ ${App.isTeams ? 'الفرق' : 'اللاعبون'} (${App.teams.length})</button><a class="btn" href="online.html">📱 لعب جماعي: كل لاعب من جواله</a><span class="note">النقاط محفوظة تلقائيًا على هذا الجهاز</span></div></div>
       <img src="assets/ahmed.png" alt="أحمد"></div>
     <div class="grid four">
-      <button class="card tile" data-go="time"><span class="tag">دقة بالملّي ثانية</span><span class="ic">${ICONS.time}</span><b>تحدي الوقت</b><small>أوقف المؤقت عند الثانية المطلوبة دون أن تراه، وقدّر المدد الزمنية بإحساسك.</small></button>
+      <button class="card tile" data-go="time"><span class="tag">دقة بالملّي ثانية</span><span class="ic">${ICONS.time}</span><b>تحدي الوقت</b><small>ثلاثة أنواع: من أسرع، خمّن الوقت، والسيف — بدقة الملّي ثانية.</small></button>
       <button class="card tile" data-go="letters"><span class="tag">${App.isTeams ? 'فريقان' : 'لاعبان'}</span><span class="ic">${ICONS.letters}</span><b>لعبة الحروف</b><small>لوحة خلايا سداسية؛ أجب عن سؤال الحرف واصنع طريقًا متصلًا بين ضفتيك.</small></button>
       <button class="card tile" data-go="party"><span class="tag">${P.length} لعبة</span><span class="ic">${ICONS.party}</span><b>لمّة أحمد</b><small>أسئلة، روابط، أمثال، مين أنا، إجابات الناس، الجاسوس، القنبلة والمزيد.</small></button>
       <button class="card tile" data-go="buzzers"><span class="tag">كشف الضغط المبكر</span><span class="ic">${ICONS.buzzers}</span><b>تحدي الأزرار</b><small>من يضغط أولًا؟ ترتيب دقيق بفوارق الملّي ثانية مع لوحة مفاتيح أو لمس متعدد.</small></button>

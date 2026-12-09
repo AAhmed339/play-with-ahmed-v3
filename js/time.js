@@ -3,45 +3,46 @@
 
 App.routes.time = view => {
   const { body } = gameShell(view, { title: 'تحدي الوقت', icon: ICONS.time });
-  const cfg = Object.assign({ mode: 'stop', vis: 'fade', target: 'random' }, Store.get('timecfg', {}));
+  const cfg = Object.assign({ mode: 'fast', vis: 'fade' }, Store.get('timecfg', {}));
+  if (!['fast', 'feel', 'sword'].includes(cfg.mode)) cfg.mode = 'fast';
 
   const seg = (key, opts) => `<div class="seg" data-k="${key}">${opts.map(([v, l]) => `<button data-v="${v}" class="${cfg[key] === v ? 'on' : ''}">${l}</button>`).join('')}</div>`;
   body.appendChild(h(`<div class="card stage">
-    <div class="field"><label>نوع التحدي</label>${seg('mode', [['stop', 'أوقف عند الهدف'], ['feel', 'إحساس الوقت']])}</div>
-    <div class="field" data-for="stop"><label>رؤية المؤقت</label>${seg('vis', [['show', 'ظاهر طوال الوقت'], ['fade', 'يختفي بعد 3 ثوانٍ'], ['blind', 'مخفي تمامًا']])}</div>
-    <div class="field" data-for="stop"><label>الهدف</label>${seg('target', [['random', 'عشوائي (5–15 ث)'], ['10', 'سيف العشر ثوانٍ'], ['30', 'نصف دقيقة']])}</div>
-    <p class="note" data-for="feel">${U('يضيء المصباح مدة عشوائية بين 1.5 و9 ثوانٍ، وكل فريق يكتب تقديره بالثواني. الأقرب يفوز.')}</p>
-    <p class="note">${U('كل الفرق تلعب في الجولة نفسها.')} صاحب أقل فارق يأخذ نقطة، ومن يصيب بفارق 20 ملّي ثانية أو أقل يأخذ نقطة إضافية.</p>
+    <div class="field"><label>نوع التحدي</label>${seg('mode', [['fast', '⚡ من أسرع'], ['feel', '💡 خمّن الوقت'], ['sword', '⚔️ السيف']])}</div>
+    <p class="note" data-for="fast">${U('كل فريق يضغط تشغيل ثم إيقاف بأسرع ما يمكن. الأقل زمنًا يفوز بنقطة.')}</p>
+    <p class="note" data-for="feel">${U('يضيء المصباح مدة عشوائية بين 1.5 و9 ثوانٍ، وكل فريق يكتب تقديره بالثواني. الأقرب يفوز.')} من يصيب بفارق 20 ملّي ثانية أو أقل يأخذ نقطة إضافية.</p>
+    <p class="note" data-for="sword">${U('أوقف المؤقت عند 10 ثوانٍ بالضبط. الأقرب يفوز بنقطة، ومن يصيب بفارق 20 ملّي ثانية أو أقل يأخذ نقطة إضافية.')}</p>
+    <div class="field" data-for="sword"><label>رؤية المؤقت</label>${seg('vis', [['show', 'ظاهر طوال الوقت'], ['fade', 'يختفي بعد 3 ثوانٍ'], ['blind', 'مخفي تمامًا']])}</div>
     <div class="row"><button class="btn primary big" data-start>ابدأ الجولة</button></div></div>`));
   const sync = () => $$('[data-for]', body).forEach(e => e.classList.toggle('hidden', e.dataset.for !== cfg.mode));
   $$('.seg', body).forEach(s => s.onclick = e => { const b = e.target.closest('button'); if (!b) return; cfg[s.dataset.k] = b.dataset.v; $$('button', s).forEach(x => x.classList.toggle('on', x === b)); Store.set('timecfg', cfg); sync(); });
   sync();
-  $('[data-start]', body).onclick = () => cfg.mode === 'stop' ? stopRound(body, cfg) : feelRound(body);
+  $('[data-start]', body).onclick = () => cfg.mode === 'feel' ? feelRound(body) : stopRound(body, cfg);
 };
 
 function fmtS(ms) { return (ms / 1000).toFixed(3); }
 function fmtDiff(ms) { const s = ms >= 0 ? '+' : '−'; return `${s}${Math.abs(ms).toFixed(0)} ms`; }
 
-function scoreRound(results) { // results: [{i, err}] -> awards
+function scoreRound(results, noBonus) { // results: [{i, err}] -> awards
   const valid = results.filter(r => Number.isFinite(r.err));
   if (!valid.length) return [];
   const best = Math.min(...valid.map(r => Math.abs(r.err)));
   const gained = App.teams.map(() => 0);
-  valid.forEach(r => { if (Math.abs(r.err) === best) gained[r.i] += 1; if (Math.abs(r.err) <= 20) gained[r.i] += 1; });
+  valid.forEach(r => { if (Math.abs(r.err) === best) gained[r.i] += 1; if (!noBonus && Math.abs(r.err) <= 20) gained[r.i] += 1; });
   gained.forEach((g, i) => g && App.award(i, g, true));
   return gained;
 }
 
-function resultsTable(results, unit) {
+function resultsTable(results, unit, noDiff) {
   const sorted = results.slice().sort((a, b) => Math.abs(a.err) - Math.abs(b.err));
-  return `<table class="res"><tr><th>#</th><th>${U('الفريق')}</th><th>${unit}</th><th>الفارق</th></tr>${sorted.map((r, k) => {
+  return `<table class="res"><tr><th>#</th><th>${U('الفريق')}</th><th>${unit}</th>${noDiff ? '' : '<th>الفارق</th>'}</tr>${sorted.map((r, k) => {
     const t = App.teams[r.i];
-    return `<tr><td>${k + 1}</td><td style="color:${t.color};font-weight:700">${esc(t.name)}</td><td class="num">${r.shown}</td><td class="num">${Number.isFinite(r.err) ? fmtDiff(r.err) : '—'}</td></tr>`;
+    return `<tr><td>${k + 1}</td><td style="color:${t.color};font-weight:700">${esc(t.name)}</td><td class="num">${r.shown}</td>${noDiff ? '' : `<td class="num">${Number.isFinite(r.err) ? fmtDiff(r.err) : '—'}</td>`}</tr>`;
   }).join('')}</table>`;
 }
 
 function stopRound(body, cfg) {
-  const target = cfg.target === 'random' ? 5000 + rand(10001) : Number(cfg.target) * 1000; // دقة 1 ms
+  const fast = cfg.mode === 'fast', target = fast ? 0 : 10000; // السيف: 10 ثوانٍ بالضبط
   const results = []; let ti = 0;
   const next = () => {
     if (ti >= App.teams.length) return finish();
@@ -49,7 +50,7 @@ function stopRound(body, cfg) {
     const t = App.teams[i], member = App.nextMember(i);
     body.innerHTML = '';
     body.appendChild(h(`<div class="stage">
-      <div class="target">الهدف: <b class="num">${fmtS(target)}</b> ثانية — دور <b style="color:${t.color}">${esc(t.name)}</b>${member ? ` (يلعب: <b>${esc(member)}</b>)` : ''}</div>
+      <div class="target">${fast ? '⚡ شغّل وأوقف بأسرع ما يمكن' : `⚔️ الهدف: <b class="num">${fmtS(target)}</b> ثانية`} — دور <b style="color:${t.color}">${esc(t.name)}</b>${member ? ` (يلعب: <b>${esc(member)}</b>)` : ''}</div>
       <div class="bigclock num">0.000</div>
       <button class="pad ready">اضغط للبدء</button>
       <p class="kbdhint">أو استخدم <kbd>مسافة</kbd> — يُقاس الزمن من لحظة الضغط الفعلية</p></div>`));
@@ -57,7 +58,7 @@ function stopRound(body, cfg) {
     let t0 = null, raf, done = false;
     const tickClock = () => {
       const el = performance.now() - t0;
-      const hide = cfg.vis === 'blind' || (cfg.vis === 'fade' && el > 3000);
+      const hide = !fast && (cfg.vis === 'blind' || (cfg.vis === 'fade' && el > 3000));
       clock.classList.toggle('blind', hide);
       clock.textContent = hide ? '?.???' : fmtS(el);
       raf = requestAnimationFrame(tickClock);
@@ -68,9 +69,9 @@ function stopRound(body, cfg) {
       done = true; cancelAnimationFrame(raf);
       const el = ts - t0, err = el - target;
       clock.classList.remove('blind'); clock.textContent = fmtS(el);
-      Math.abs(err) <= 100 ? Sound.ok() : Sound.go();
+      !fast && Math.abs(err) <= 100 ? Sound.ok() : Sound.go();
       results.push({ i, err, shown: fmtS(el) + ' ث' });
-      pad.className = 'pad'; pad.innerHTML = `${fmtDiff(err)} عن الهدف`;
+      pad.className = 'pad'; pad.innerHTML = fast ? `${fmtS(el)} ث` : `${fmtDiff(err)} عن الهدف`;
       setTimeout(() => {
         body.querySelector('.stage').appendChild(h(`<div class="row center"><button class="btn primary big">${ti + 1 < App.teams.length ? U('الفريق التالي') : 'النتيجة'}</button></div>`)).querySelector('button').onclick = () => { ti++; next(); };
       }, 300);
@@ -82,9 +83,9 @@ function stopRound(body, cfg) {
   };
   const finish = () => {
     App.setTurn(-1);
-    const gained = scoreRound(results);
+    const gained = scoreRound(results, fast);
     body.innerHTML = '';
-    body.appendChild(h(`<div class="card"><h2>نتيجة الجولة — الهدف <span class="num">${fmtS(target)}</span> ث</h2>${resultsTable(results, 'الزمن')}</div>`));
+    body.appendChild(h(`<div class="card"><h2>${fast ? '⚡ من أسرع؟ الأقل زمنًا يفوز' : `نتيجة الجولة — الهدف <span class="num">${fmtS(target)}</span> ث`}</h2>${resultsTable(results, 'الزمن', fast)}</div>`));
     const end = h('<div></div>'); body.appendChild(end);
     endScreen(end, gained, () => stopRound(body, cfg));
   };

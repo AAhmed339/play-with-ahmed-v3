@@ -94,7 +94,7 @@ const Sound = {
 
 
 let toastT;
-function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2200); }
+function toast(msg, ms = 2200) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms); }
 function openModal(html, onMount) {
   const m = $('#modal'), c = $('.modal-card', m); c.innerHTML = ''; c.appendChild(typeof html === 'string' ? h(`<div>${html}</div>`) : html);
   m.hidden = false; onMount && onMount(c); return c;

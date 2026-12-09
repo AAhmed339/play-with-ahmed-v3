@@ -567,18 +567,19 @@ const bomb = {
 
 /* ============ 9) تحدي الوقت ============ */
 const time = {
-  id: 'time', name: 'تحدي الوقت', short: 'أوقف عند الثانية المطلوبة، وقدّر المدد', min: 1,
-  rules: 'الجميع يلعب في الوقت نفسه من جواله، والزمن يُقاس داخل الجوال بدقة الملّي ثانية. الأقرب يأخذ نقطة، ومن يصيب بفارق 20 ملّي ثانية أو أقل نقطة إضافية. في الفرق يُحسب متوسط فارق أعضاء الفريق.',
+  id: 'time', name: 'تحدي الوقت', short: 'من أسرع، خمّن الوقت، والسيف', min: 1,
+  rules: 'ثلاثة أنواع، والكل يلعب في الوقت نفسه من جواله بدقة الملّي ثانية: «من أسرع» تضغط تشغيل ثم إيقاف بأسرع ما يمكن، والأقل زمنًا يفوز. «خمّن الوقت» يضيء المصباح مدة، وتكتب كم ثانية أضاء. «السيف» توقف المؤقت عند 10 ثوانٍ بالضبط. الأقرب يأخذ نقطة، وفي «خمّن الوقت» و«السيف» من يصيب بفارق 20 ملّي ثانية أو أقل نقطة إضافية. في الفرق يُحسب متوسط أعضاء الفريق.',
   fields: () => [
-    { k: 'mode', label: 'نوع التحدي', def: 'stop', opts: [['stop', 'أوقف عند الهدف'], ['feel', 'إحساس الوقت']] },
-    { k: 'vis', label: 'رؤية المؤقت', def: 'fade', opts: [['show', 'ظاهر'], ['fade', 'يختفي بعد 3 ث'], ['blind', 'مخفي']] },
+    { k: 'mode', label: 'نوع التحدي', def: 'fast', opts: [['fast', 'من أسرع'], ['feel', 'خمّن الوقت'], ['sword', 'السيف (10 ثوانٍ)']] },
+    { k: 'vis', label: 'رؤية المؤقت في السيف', def: 'fade', opts: [['show', 'ظاهر'], ['fade', 'يختفي بعد 3 ث'], ['blind', 'مخفي']] },
     Fd.rounds(3, [1, 3, 5], 'عدد الجولات')],
-  start(X, cfg) { begin(X, 'time', cfg); this.next(X); },
+  start(X, cfg) { if (cfg.mode === 'stop') cfg.mode = 'sword'; begin(X, 'time', cfg); this.next(X); },
   next(X) {
     const G = X.S.G, cfg = G.cfg; if (G.n >= cfg.rounds) return finishGame(X);
     Object.assign(G, { n: G.n + 1, qid: qid(), done: {}, res: null });
     X.sec = { subs: {} };
-    if (cfg.mode === 'stop') { G.target = 5000 + rand(10001); G.phase = 'play'; X.deadline(60000); }
+    if (cfg.mode === 'fast') { G.target = 0; G.phase = 'play'; X.deadline(60000); }
+    else if (cfg.mode !== 'feel') { G.target = 10000; G.phase = 'play'; X.deadline(60000); }
     else { G.goAt = X.now() + 3500; G.dur = 1500 + rand(7501); G.phase = 'watch'; X.deadline(3500 + G.dur + 30000); }
     X.saveSec(); X.commit();
   },
@@ -591,26 +592,27 @@ const time = {
   onDeadline(X) { this.reveal(X); },
   reveal(X) {
     const G = X.S.G; if (!['play', 'watch'].includes(G.phase)) return; X.clearTimers();
-    const goal = G.cfg.mode === 'stop' ? G.target : G.dur;
+    const goal = G.cfg.mode === 'feel' ? G.dur : G.target, fast = G.cfg.mode === 'fast';
     const rows = Object.entries(X.sec.subs || {}).map(([u, v]) => ({ u, name: X.nameOf(u), part: X.partOf(u) || '', v, err: v - goal })).sort((a, b) => Math.abs(a.err) - Math.abs(b.err));
     const byPart = {}; rows.forEach(r => (byPart[r.part] = byPart[r.part] || []).push(Math.abs(r.err)));
     const pErr = Object.entries(byPart).map(([p, e]) => ({ p, e: e.reduce((a, b) => a + b, 0) / e.length }));
     const best = pErr.length ? Math.min(...pErr.map(x => x.e)) : null;
     pErr.forEach(x => { if (x.e === best) X.award(x.p, 1); });
-    const sharp = new Set(rows.filter(r => Math.abs(r.err) <= 20).map(r => r.part)); sharp.forEach(p => X.award(p, 1));
+    if (!fast) { const sharp = new Set(rows.filter(r => Math.abs(r.err) <= 20).map(r => r.part)); sharp.forEach(p => X.award(p, 1)); }
     G.res = { goal, rows, pErr: pErr.sort((a, b) => a.e - b.e) }; G.phase = 'rev'; G.deadline = 0; Sound.ok(); X.commit();
   },
   cmd(X, t) { if (t === 'reveal') this.reveal(X); if (t === 'next' && X.S.G.phase === 'rev') this.next(X); },
   screen(V) {
     const G = V.G, w = h(`<div class="stage gstage" style="text-align:center"></div>`);
     w.appendChild(head(V, pill(`الجولة <b class="num">${G.n}</b> من <b class="num">${G.cfg.rounds}</b>`)));
-    if (G.phase === 'play') w.appendChild(h(`<div class="target">الهدف: <b class="num">${fmtS(G.target)}</b> ثانية — كل لاعب يبدأ ويوقف من جواله</div>`));
+    if (G.phase === 'play') w.appendChild(h(G.target ? `<div class="target">⚔️ السيف — الهدف: <b class="num">${fmtS(G.target)}</b> ثانية — كل لاعب يبدأ ويوقف من جواله</div>`
+      : `<div class="target">⚡ من أسرع؟ كل لاعب يضغط تشغيل ثم إيقاف بأسرع ما يمكن — الأقل زمنًا يفوز</div>`));
     if (G.phase === 'watch') w.appendChild(lampEl(V, G));
     if (['play', 'watch'].includes(G.phase)) w.appendChild(h(`<div class="donechips">${Object.values(G.done || {}).map(n => `<span class="dchip on">${esc(n)} ✓</span>`).join('') || '<span class="note">بانتظار النتائج…</span>'}</div>`));
     if (G.res) {
-      const R = G.res, stop = G.cfg.mode === 'stop';
-      w.appendChild(h(`<h2>${stop ? 'الهدف' : 'المدة الحقيقية'}: <span class="num" style="color:var(--gold)">${fmtS(R.goal)}</span> ث</h2>`));
-      w.appendChild(h(`<table class="res"><tr><th>#</th><th>اللاعب</th><th>${stop ? 'الزمن' : 'التقدير'}</th><th>الفارق</th></tr>${arr(R.rows).map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.name)}${V.teams ? ` <small>${pc(V, r.part)}</small>` : ''}</td><td class="num">${fmtS(r.v)}</td><td class="num">${fmtD(r.err)}${Math.abs(r.err) <= 20 ? ' 🎯' : ''}</td></tr>`).join('')}</table>`));
+      const R = G.res, feel = G.cfg.mode === 'feel', fast = G.cfg.mode === 'fast';
+      w.appendChild(h(fast ? `<h2>⚡ من أسرع؟ الأقل زمنًا يفوز</h2>` : `<h2>${feel ? 'المدة الحقيقية' : 'الهدف'}: <span class="num" style="color:var(--gold)">${fmtS(R.goal)}</span> ث</h2>`));
+      w.appendChild(h(`<table class="res"><tr><th>#</th><th>اللاعب</th><th>${feel ? 'التقدير' : 'الزمن'}</th>${fast ? '' : '<th>الفارق</th>'}</tr>${arr(R.rows).map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.name)}${V.teams ? ` <small>${pc(V, r.part)}</small>` : ''}</td><td class="num">${fmtS(r.v)}</td>${fast ? '' : `<td class="num">${fmtD(r.err)}${Math.abs(r.err) <= 20 ? ' 🎯' : ''}</td>`}</tr>`).join('')}</table>`));
       if (V.teams && arr(R.pErr).length) w.appendChild(h(`<p class="note">متوسط الفارق: ${arr(R.pErr).map(x => `${pc(V, x.p)} <span class="num">${Math.round(x.e)} ms</span>`).join(' · ')}</p>`));
     }
     return w;
@@ -619,10 +621,10 @@ const time = {
     const G = V.G, w = h(`<div class="mine"></div>`); if (!V.myPart) return w;
     const sent = (G.done || {})[V.me], M = mem[G.qid] = mem[G.qid] || {};
     if (G.phase === 'play') {
-      if (sent || M.el != null) { w.appendChild(h(`<div class="bigclock num">${fmtS(M.el || 0)}</div>`)); w.appendChild(waitNote(`${fmtD((M.el || 0) - G.target)} عن الهدف ✓`)); return w; }
-      w.appendChild(h(`<div class="target">الهدف: <b class="num">${fmtS(G.target)}</b> ث</div>`));
+      if (sent || M.el != null) { w.appendChild(h(`<div class="bigclock num">${fmtS(M.el || 0)}</div>`)); w.appendChild(waitNote(G.target ? `${fmtD((M.el || 0) - G.target)} عن الهدف ✓` : 'زمنك ✓ — بانتظار البقية')); return w; }
+      w.appendChild(h(G.target ? `<div class="target">⚔️ الهدف: <b class="num">${fmtS(G.target)}</b> ث</div>` : `<div class="target">⚡ شغّل وأوقف بأسرع ما يمكن!</div>`));
       const clock = h(`<div class="bigclock num">0.000</div>`), pad = h(`<button class="pad ${M.t0 ? 'run' : 'ready'}">${M.t0 ? 'اضغط للإيقاف' : 'اضغط للبدء'}</button>`);
-      const tickC = () => { if (!M.t0 || M.el != null || !clock.isConnected) return; const el = performance.now() - M.t0, hide = G.cfg.vis === 'blind' || (G.cfg.vis === 'fade' && el > 3000); clock.classList.toggle('blind', hide); clock.textContent = hide ? '?.???' : fmtS(el); requestAnimationFrame(tickC); };
+      const tickC = () => { if (!M.t0 || M.el != null || !clock.isConnected) return; const el = performance.now() - M.t0, hide = G.target && (G.cfg.vis === 'blind' || (G.cfg.vis === 'fade' && el > 3000)); clock.classList.toggle('blind', hide); clock.textContent = hide ? '?.???' : fmtS(el); requestAnimationFrame(tickC); };
       pad.addEventListener('pointerdown', e => {
         e.preventDefault();
         if (!M.t0) { M.t0 = e.timeStamp; Sound.ready(); pad.className = 'pad run'; pad.textContent = 'اضغط للإيقاف'; requestAnimationFrame(tickC); return; }

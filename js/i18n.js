@@ -49,7 +49,7 @@
     // الرئيسية
     'منصة ألعاب جماعية عربية تعمل على شاشة واحدة — تلفاز أو جهاز عرض أو جوال يتنقل بين اللاعبين. بدون إنترنت، بدون حسابات، وبتحكيم آلي دقيق.': 'Arabic party games on one screen — a TV, a projector, or a phone passed around. No internet, no accounts, and precise automatic judging.',
     '📱 لعب جماعي: كل لاعب من جواله': '📱 Online: every player on their phone', 'النقاط محفوظة تلقائيًا على هذا الجهاز': 'Scores are saved on this device automatically',
-    'دقة بالملّي ثانية': 'Millisecond precision', 'أوقف المؤقت عند الثانية المطلوبة دون أن تراه، وقدّر المدد الزمنية بإحساسك.': 'Stop the timer on the exact second without seeing it, and estimate durations by feel.',
+    'دقة بالملّي ثانية': 'Millisecond precision', 'ثلاثة أنواع: من أسرع، خمّن الوقت، والسيف — بدقة الملّي ثانية.': 'Three modes: Fastest, Guess the time and The Sword — to the millisecond.', 'أوقف المؤقت عند الثانية المطلوبة دون أن تراه، وقدّر المدد الزمنية بإحساسك.': 'Stop the timer on the exact second without seeing it, and estimate durations by feel.',
     'لوحة خلايا سداسية؛ أجب عن سؤال الحرف واصنع طريقًا متصلًا بين ضفتيك.': 'A hexagon board: answer each letter’s question and build a connected path across.',
     'أسئلة، روابط، أمثال، مين أنا، إجابات الناس، الجاسوس، القنبلة والمزيد.': 'Quizzes, links, proverbs, Who Am I, Survey Says, the Spy, the Bomb and more.',
     'كشف الضغط المبكر': 'False-start detection', 'من يضغط أولًا؟ ترتيب دقيق بفوارق الملّي ثانية مع لوحة مفاتيح أو لمس متعدد.': 'Who presses first? Exact ranking to the millisecond, by keyboard or multi-touch.',
@@ -222,6 +222,19 @@
     'يضيء المصباح مدة عشوائية بين 1.5 و9 ثوانٍ، وكل فريق يكتب تقديره بالثواني. الأقرب يفوز.': 'The lamp lights for a random 1.5–9 seconds and each team writes its estimate in seconds. Closest wins.',
     '— اضغط حرفًا من اللوحة': '— tap a letter on the board', '— بانتظار حكم القائد': "— waiting for the leader's ruling", '— مكشوفة من قبل': '— already revealed', '— يجيب': '— answering', '— يكتب': '— writing',
     '≈ قريبة جدًا من «': '≈ very close to “', 'هو': 'him', 'هي': 'her',
+    // أنواع تحدي الوقت والدخول من جهاز العرض
+    'من أسرع': 'Fastest', '⚡ من أسرع': '⚡ Fastest', 'خمّن الوقت': 'Guess the time', '💡 خمّن الوقت': '💡 Guess the time', 'السيف': 'The Sword', '⚔️ السيف': '⚔️ The Sword',
+    'السيف (10 ثوانٍ)': 'The Sword (10 s)', 'رؤية المؤقت في السيف': 'Timer visibility (Sword)', 'من أسرع، خمّن الوقت، والسيف': 'Fastest, Guess the time, The Sword',
+    'كل فريق يضغط تشغيل ثم إيقاف بأسرع ما يمكن. الأقل زمنًا يفوز بنقطة.': 'Each team taps start then stop as fast as possible. Lowest time wins a point.',
+    'أوقف المؤقت عند 10 ثوانٍ بالضبط. الأقرب يفوز بنقطة، ومن يصيب بفارق 20 ملّي ثانية أو أقل يأخذ نقطة إضافية.': 'Stop the timer at exactly 10 seconds. Closest wins a point; within 20 ms earns a bonus point.',
+    'من يصيب بفارق 20 ملّي ثانية أو أقل يأخذ نقطة إضافية.': 'Within 20 ms earns a bonus point.',
+    '⚡ شغّل وأوقف بأسرع ما يمكن': '⚡ Start and stop as fast as you can', '⚡ شغّل وأوقف بأسرع ما يمكن!': '⚡ Start and stop as fast as you can!', '⚔️ الهدف:': '⚔️ Target:', '⚔️ السيف — الهدف:': '⚔️ The Sword — target:',
+    '⚡ من أسرع؟ الأقل زمنًا يفوز': '⚡ Fastest? Lowest time wins', '⚡ من أسرع؟ كل لاعب يضغط تشغيل ثم إيقاف بأسرع ما يمكن — الأقل زمنًا يفوز': '⚡ Fastest? Everyone taps start then stop as fast as possible — lowest time wins',
+    'زمنك ✓ — بانتظار البقية': 'Your time ✓ — waiting for the others',
+    'ثلاثة أنواع، والكل يلعب في الوقت نفسه من جواله بدقة الملّي ثانية: «من أسرع» تضغط تشغيل ثم إيقاف بأسرع ما يمكن، والأقل زمنًا يفوز. «خمّن الوقت» يضيء المصباح مدة، وتكتب كم ثانية أضاء. «السيف» توقف المؤقت عند 10 ثوانٍ بالضبط. الأقرب يأخذ نقطة، وفي «خمّن الوقت» و«السيف» من يصيب بفارق 20 ملّي ثانية أو أقل نقطة إضافية. في الفرق يُحسب متوسط أعضاء الفريق.': 'Three types, everyone plays at once on their phone to the millisecond: “Fastest” — tap start then stop as fast as possible, lowest time wins. “Guess the time” — the lamp lights up and you type how long. “The Sword” — stop the timer at exactly 10 seconds. Closest scores 1; in Guess and Sword, within 20 ms scores 1 more. In teams, the team average counts.',
+    '🎮 ألعب من هذا الجهاز': '🎮 Play on this device', 'ألعب من هذا الجهاز': 'Play on this device',
+    'ما دخل أي لاعب بعد: افتحوا الرابط من الجوالات واكتبوا الرمز، أو اضغط «ألعب من هذا الجهاز»': 'No players yet: open the link on phones and enter the code, or tap “Play on this device”',
+    'نحتاج لاعبين في فريقين مختلفين على الأقل': 'We need players in at least two different teams', 'اكتب اسمك': 'Enter your name', 'اختر فريقك': 'Choose your team',
     // التبديل
     'العربية': 'العربية', 'English': 'English',
   };

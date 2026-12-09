@@ -204,12 +204,32 @@ function playersPanel(host) {
     L.appendChild(row);
   }
   if (host) {
-    const r = h(`<div class="row" style="margin-top:10px">${meta.leader ? '<button class="btn" data-noleader>إلغاء القائد (تحكيم آلي)</button>' : ''}${meta.leader !== me() ? '<button class="btn" data-meleader>أنا القائد</button>' : ''}</div>`);
+    const r = h(`<div class="row" style="margin-top:10px">${!players[me()] ? '<button class="btn primary" data-meplay>🎮 ألعب من هذا الجهاز</button>' : ''}${meta.leader ? '<button class="btn" data-noleader>إلغاء القائد (تحكيم آلي)</button>' : ''}${meta.leader !== me() ? '<button class="btn" data-meleader>أنا القائد</button>' : ''}</div>`);
     const a = $('[data-noleader]', r); if (a) a.onclick = () => net.update(code + '/meta', { leader: '' });
     const b = $('[data-meleader]', r); if (b) b.onclick = () => net.update(code + '/meta', { leader: me() });
+    const p = $('[data-meplay]', r); if (p) p.onclick = hostJoinBox;
     w.appendChild(r);
   }
   return w;
+}
+
+/* المنشئ ينضم لاعبًا من جهاز العرض نفسه (مفيد إذا أنشأ الغرفة من جواله) */
+function hostJoinBox() {
+  const teams = state.mode === 'teams' ? arr(state.teams) : [];
+  let team = teams.length ? 0 : -1;
+  const c = openModal(`<h2 style="margin-top:0">ألعب من هذا الجهاز</h2>
+    <div class="field"><label>اسمك</label><input class="codein" style="font-size:22px" maxlength="20" value="${esc(ss.get('name') || '')}" data-name></div>
+    ${teams.length ? `<div class="field"><label>فريقك</label><div class="seg" data-team>${teams.map((t, i) => `<button data-v="${i}" class="${i === 0 ? 'on' : ''}" style="color:${COLORS[i]}">${esc(t.name)}</button>`).join('')}</div></div>` : ''}
+    <div class="row" style="margin-top:12px"><button class="btn primary big" data-ok>دخول</button><button class="btn ghost" data-x>إلغاء</button></div>`);
+  const seg = $('[data-team]', c); if (seg) seg.onclick = e => { const b = e.target.closest('button'); if (!b) return; team = +b.dataset.v; $$('button', seg).forEach(x => x.classList.toggle('on', x === b)); };
+  $('[data-x]', c).onclick = closeModal;
+  $('[data-ok]', c).onclick = async () => {
+    const name = $('[data-name]', c).value.trim(); if (!name) return toast('اكتب اسمك');
+    if (Object.entries(players).some(([u, p]) => u !== me() && Ar.core(p.name) === Ar.core(name))) return toast('الاسم مستخدم، اختر اسمًا آخر');
+    ss.set('name', name); closeModal();
+    await net.set(`${code}/players/${me()}`, { name, team: Math.max(0, team), at: TS, on: true });
+    net.onDisconnect(`${code}/players/${me()}`, { on: false });
+  };
 }
 
 const LCFG = { sel: 'letters', letters: { N: 5, secs: 15 }, buzz: { withQ: 1, secs: 15 } }; // إعدادات الردهة تبقى بين إعادات الرسم
@@ -241,8 +261,11 @@ function lobbyGames() {
     $('[data-f]', w).appendChild(el);
   }
   $('[data-start]', w).onclick = () => {
-    const need = g.min || 1, have = g.min === 3 ? Object.keys(players).filter(u => partOf(u)).length : parts().length;
-    if (have < need) return toast(g.min === 3 ? 'نحتاج 3 لاعبين على الأقل' : need === 2 ? 'نحتاج طرفين على الأقل' : 'لا يوجد لاعبون بعد');
+    // نعدّ اللاعبين الداخلين فعلًا (الفرق الفارغة لا تُحسب)، حتى لا تبدأ لعبة لا يستطيع أحد اللعب فيها
+    const inPlay = Object.keys(players).filter(u => partOf(u) && players[u].on !== false);
+    const need = g.min || 1, have = g.min === 3 ? inPlay.length : new Set(inPlay.map(partOf)).size;
+    if (!inPlay.length) return toast('ما دخل أي لاعب بعد: افتحوا الرابط من الجوالات واكتبوا الرمز، أو اضغط «ألعب من هذا الجهاز»', 6000);
+    if (have < need) return toast(g.min === 3 ? 'نحتاج 3 لاعبين على الأقل' : need === 2 ? (state.mode === 'teams' ? 'نحتاج لاعبين في فريقين مختلفين على الأقل' : 'نحتاج لاعبَين على الأقل') : 'لا يوجد لاعبون بعد', 5000);
     if (sel === 'bomb' && cfg.min >= cfg.max) return toast('أقل مدة يجب أن تكون أصغر من أطول مدة');
     if (BUILTIN[sel]) BUILTIN[sel].start({ ...cfg }); else Engine.cmd(me(), 'startGame', { id: sel, cfg: { ...cfg } });
   };
