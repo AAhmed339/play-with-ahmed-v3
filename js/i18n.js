@@ -242,6 +242,7 @@
     '⚔️ الهدف:': '⚔️ Target:', '💡 راقب المصباح ثم اكتب كم ثانية أضاء': '💡 Watch the lamp, then type how many seconds it was on',
     '🏆 أفضل نتيجة:': '🏆 Best:', 'اضغط لمحاولة جديدة': 'Tap to try again', '🏆 رقم قياسي جديد!': '🏆 New record!', 'متوسط آخر': 'Average of last', 'محاولات:': 'tries:',
     'محاولة جديدة': 'Try again', 'المدة الحقيقية:': 'Real duration:', 'تقديرك': 'your guess',
+    '🎯 تجربة': '🎯 Practice', 'تجربة حرة: العب لحالك بدون غرفة ولا قائد ولا نقاط، وجرّب الأنواع الثلاثة قد ما تبي.': 'Free practice: play solo — no room, no leader, no points — and try all three modes as much as you like.',
     // التبديل
     'العربية': 'العربية', 'English': 'English',
   };

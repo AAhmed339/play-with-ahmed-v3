@@ -4,21 +4,21 @@
 App.routes.time = view => {
   const { body } = gameShell(view, { title: 'تحدي الوقت', icon: ICONS.time });
   const cfg = Object.assign({ mode: 'fast', vis: 'fade' }, Store.get('timecfg', {}));
-  if (!['fast', 'feel', 'sword'].includes(cfg.mode)) cfg.mode = 'fast';
+  if (!['practice', 'fast', 'feel', 'sword'].includes(cfg.mode)) cfg.mode = 'fast';
 
   const seg = (key, opts) => `<div class="seg" data-k="${key}">${opts.map(([v, l]) => `<button data-v="${v}" class="${cfg[key] === v ? 'on' : ''}">${l}</button>`).join('')}</div>`;
   body.appendChild(h(`<div class="card stage">
-    <div class="field"><label>نوع التحدي</label>${seg('mode', [['fast', '⚡ من أسرع'], ['feel', '💡 خمّن الوقت'], ['sword', '⚔️ السيف']])}</div>
+    <div class="field"><label>نوع التحدي</label>${seg('mode', [['practice', '🎯 تجربة'], ['fast', '⚡ من أسرع'], ['feel', '💡 خمّن الوقت'], ['sword', '⚔️ السيف']])}</div>
+    <p class="note" data-for="practice">تجربة حرة: العب لحالك بدون غرفة ولا قائد ولا نقاط، وجرّب الأنواع الثلاثة قد ما تبي.</p>
     <p class="note" data-for="fast">${U('كل فريق يضغط تشغيل ثم إيقاف بأسرع ما يمكن. الأقل زمنًا يفوز بنقطة.')}</p>
     <p class="note" data-for="feel">${U('يضيء المصباح مدة عشوائية بين 1.5 و9 ثوانٍ، وكل فريق يكتب تقديره بالثواني. الأقرب يفوز.')} من يصيب بفارق 20 ملّي ثانية أو أقل يأخذ نقطة إضافية.</p>
     <p class="note" data-for="sword">${U('أوقف المؤقت عند 10 ثوانٍ بالضبط. الأقرب يفوز بنقطة، ومن يصيب بفارق 20 ملّي ثانية أو أقل يأخذ نقطة إضافية.')}</p>
     <div class="field" data-for="sword"><label>رؤية المؤقت</label>${seg('vis', [['show', 'ظاهر طوال الوقت'], ['fade', 'يختفي بعد 3 ثوانٍ'], ['blind', 'مخفي تمامًا']])}</div>
-    <div class="row"><button class="btn primary big" data-start>ابدأ الجولة</button><button class="btn big" data-practice>🎯 تجربة حرة</button></div></div>`));
-  $('[data-practice]', body).onclick = () => App.go('practice');
-  const sync = () => $$('[data-for]', body).forEach(e => e.classList.toggle('hidden', e.dataset.for !== cfg.mode));
+    <div class="row"><button class="btn primary big" data-start>ابدأ الجولة</button></div></div>`));
+  const sync = () => { $$('[data-for]', body).forEach(e => e.classList.toggle('hidden', e.dataset.for !== cfg.mode)); $('[data-start]', body).textContent = cfg.mode === 'practice' ? 'ابدأ التجربة' : 'ابدأ الجولة'; };
   $$('.seg', body).forEach(s => s.onclick = e => { const b = e.target.closest('button'); if (!b) return; cfg[s.dataset.k] = b.dataset.v; $$('button', s).forEach(x => x.classList.toggle('on', x === b)); Store.set('timecfg', cfg); sync(); });
   sync();
-  $('[data-start]', body).onclick = () => cfg.mode === 'feel' ? feelRound(body) : stopRound(body, cfg);
+  $('[data-start]', body).onclick = () => cfg.mode === 'practice' ? App.go('practice') : cfg.mode === 'feel' ? feelRound(body) : stopRound(body, cfg);
 };
 
 /* ===== تجربة حرة: لاعب واحد، بلا غرفة ولا قائد ولا نقاط، ومحاولات بلا نهاية =====
